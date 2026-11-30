@@ -151,7 +151,7 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
     <div class="words">
       <p class="kick">Campus Eats Recap</p>
       <h1>Your year of campus dining, card by card</h1>
-      <p>Drop in your Bear Bucks statements as CSVs, one or several. You get a recap of every Grubhub campus order in them: your top spots, your go-to hour, your busiest month and your longest streak.</p>
+      <p>Drop in your Bear Bucks statements as CSVs, one or several. You get a recap of everything you bought at campus dining spots, from Grubhub orders to purchases at the register: your top spots, your go-to hour, your busiest month and your longest streak.</p>
       <p class="note">Your files never leave this page. They're read in your browser and isn't uploaded or saved anywhere.</p>
     </div>
     <div class="pic">
@@ -164,6 +164,7 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
         <label for="name">Your first name, for the cards (optional)
           <input type="text" id="name" autocomplete="given-name" placeholder="Alex">
         </label>
+        <label class="chk" for="inp"><input type="checkbox" id="inp" checked>Count in-person purchases, not just Grubhub orders</label>
         <label class="chk" for="off"><input type="checkbox" id="off">Also count off-campus Grubhub orders</label>
         <div class="btns"><button type="button" class="btn alt" id="sample">Try a sample statement</button></div>
         <p class="msg" id="msg" role="status"></p>
@@ -173,7 +174,7 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
   </section>
 
   <section class="card c1" hidden>
-    <div class="words anim"><p class="kick" id="s1k"></p><p class="big" id="s1n"></p><h2>Grubhub orders picked up on campus</h2><p id="s1p"></p></div>
+    <div class="words anim"><p class="kick" id="s1k"></p><p class="big" id="s1n"></p><h2 id="s1h"></h2><p id="s1p"></p></div>
     <div class="pic anim"><div class="fig"><svg id="bowls" aria-label="One bowl for every order"></svg></div></div>
   </section>
   <section class="card c2" hidden>
@@ -260,23 +261,32 @@ function mergeTx(files){
  files.forEach(f=>{const per=new Map;readTx(f.text,f.name).forEach(t=>{const k=t.dt.getTime()+'|'+t.desc+'|'+t.amt.toFixed(2);if(!per.has(k))per.set(k,[]);per.get(k).push(t)});
   per.forEach((list,k)=>{const cur=best.get(k);if(!cur)best.set(k,list);else{dupes+=Math.min(cur.length,list.length);if(list.length>cur.length)best.set(k,list)}})});
  return {tx:[...best.values()].flat(),dupes}}
-function extract(files,withOff){
+function extract(files,opt){
  const {tx,dupes}=mergeTx(files);
- const isCampus=d=>/_online_/i.test(d)&&!/off campus/i.test(d);
+ const isGH=d=>/_online_/i.test(d)&&!/off campus/i.test(d);
  const isOff=d=>/off campus/i.test(d)&&/grubhub/i.test(d);
- const keep=tx.filter(t=>isCampus(t.desc)||(withOff&&isOff(t.desc)));
+ const notFood=d=>/laundry|print|bookstore|parking|copy|transfer|deposit|adjust/i.test(d);
+ const isInPerson=d=>!isGH(d)&&!/off campus/i.test(d)&&!notFood(d)&&/[A-Za-z]{2}/.test(d)&&!/^[A-Fa-f0-9]{12,}$/.test(d.trim());
+ const keep=tx.filter(t=>isGH(t.desc)||(opt.off&&isOff(t.desc))||(opt.inPerson&&isInPerson(t.desc)));
  keep.sort((a,b)=>a.dt-b.dt||a.amt-b.amt);
  /* a positive amount is a refund: cancel it against the matching charge */
  const charges=[];let refunds=0;
  keep.forEach(t=>{if(t.amt<0)charges.push(t);else if(t.amt>0){for(let i=charges.length-1;i>=0;i--){const c=charges[i];if(c.desc===t.desc&&Math.abs(c.amt+t.amt)<.005){charges.splice(i,1);refunds++;break}}}});
- return {orders:charges.map(t=>{const [spot,loc,bld]=describe(t.desc);const dt=t.dt;return {dt,d:dkey(dt),t:pad(dt.getHours())+':'+pad(dt.getMinutes()),spot,loc,bld,amt:-t.amt,h:dt.getHours(),wd:dt.getDay(),m:dt.getMonth(),y:dt.getFullYear()}}),refunds,total:tx.length,dupes};
+ return {orders:charges.map(t=>{const [spot,loc,bld]=describe(t.desc);const dt=t.dt;return {dt,d:dkey(dt),t:pad(dt.getHours())+':'+pad(dt.getMinutes()),spot,loc,bld,gh:/_online_/i.test(t.desc),amt:-t.amt,h:dt.getHours(),wd:dt.getDay(),m:dt.getMonth(),y:dt.getFullYear()}}),refunds,total:tx.length,dupes};
 }
+/* friendlier names for places that show up under a different name on the statement */
+const cleanName=n=>n.replace(/^zz/i,'').replace(/\s+Mashgin$/i,'').trim().replace(/^BD\s+Servery$/i,'BD').replace(/^Whispers\s+Cafe$/i,'Corner 17');
+const isFloor=x=>/^(\d+(st|nd|rd|th)?\s*floor|ground\s*floor|basement|lower\s*level|level\s*\w+|\d+)$/i.test(x);
 function describe(desc){
  if(/off campus/i.test(desc))return ['Off-campus Grubhub','Off campus','Off campus'];
- const [left,right='']=desc.split(/_online_/i);const parts=left.split('_').map(s=>s.trim()).filter(Boolean);
- let loc=(parts[0]||left).replace(/^zz/i,'').trim().replace(/^BD\s+Servery$/i,'BD').replace(/^Whispers\s+Cafe$/i,'Corner 17'),bld=parts[1]||loc;
- const station=right.trim(),isGH=/^grub\s*hub$/i.test(station)||!station;
- return [isGH?loc:station,loc,bld]}
+ desc=desc.replace(/[‘’]/g,"'");
+ const [left,right='']=desc.split(/_online_/i);
+ const parts=left.split('_').map(x=>x.trim()).filter(x=>x&&!isFloor(x));
+ const dining=(parts[0]||'').match(/^(.+?)\s+Dining$/i);
+ if(dining&&parts[1]){const n=cleanName(parts[1]);return [n,n,dining[1]]}
+ const loc=cleanName(parts[0]||left),bld=parts[1]||loc;
+ const station=right.trim(),gh=/^grub\s*hub$/i.test(station)||!station;
+ return [gh?loc:station,loc,bld]}
 
 /* rendering */
 const tally=(O,f,v=()=>1)=>{const m=new Map;O.forEach(o=>m.set(f(o),(m.get(f(o))||0)+v(o)));return [...m].sort((a,b)=>b[1]-a[1])};
@@ -292,7 +302,9 @@ function render(O,name,refunds){
 
  $('s1k').textContent=`${who}our ${yrTxt} in campus food`;
  $('s1n').textContent=N;$('s1n').dataset.count=N;$('s1n').dataset.fmt='int';
- $('s1p').textContent=`From ${fmtD(first)} to ${fmtD(last)}, you ordered from ${plural(spots.length,'spot')} on ${plural(days.length,'different day')}. Every bowl here is one order.`+(refunds?` (${plural(refunds,'refunded order')} left out.)`:'');
+ const ghN=O.filter(o=>o.gh).length;
+ $('s1h').textContent=ghN===N?'Grubhub orders picked up on campus':ghN===0?'purchases at campus dining spots':'campus dining orders and purchases';
+ $('s1p').textContent=`From ${fmtD(first)} to ${fmtD(last)}, you bought food from ${plural(spots.length,'spot')} on ${plural(days.length,'different day')}.`+(ghN&&ghN<N?` ${ghN} were Grubhub orders and ${N-ghN} were in person.`:'')+` Every bowl here is one purchase.`+(refunds?` (${plural(refunds,'refunded order')} left out.)`:'');
  const bowls=$('bowls');
  const drawBowls=()=>{const W=bowls.clientWidth,H=bowls.clientHeight;if(!W||!H)return;let cols=Math.max(4,Math.round(Math.sqrt(N*W/H)));const rows=Math.ceil(N/cols),cw=W/cols,ch=H/rows,r=Math.min(cw,ch)*.36;
   bowls.innerHTML=O.map((o,i)=>{const x=(i%cols+.5)*cw,y=(Math.floor(i/cols)+.5)*ch,c=colorOf.get(o.spot);
@@ -391,8 +403,8 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e
 const msg=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
 let lastFiles=null,lastLabel='';
 const run=(files,label)=>{lastFiles=files;lastLabel=label;
- try{const {orders,refunds,dupes}=extract(files,$('off').checked);
-  if(!orders.length){msg(`No campus Grubhub orders found in ${label}. Check that it's a Bear Bucks statement with descriptions like "Cafe_Building_Online_Grubhub".`,true);return}
+ try{const {orders,refunds,dupes}=extract(files,{off:$('off').checked,inPerson:$('inp').checked});
+  if(!orders.length){msg(`No campus dining purchases found in ${label}. Check that it's a Bear Bucks statement with descriptions like "Cafe_Building_Online_Grubhub".`,true);return}
   render(orders,$('name').value.trim(),refunds);msg(`Found ${plural(orders.length,'order')} in ${label}.`+(dupes?` Skipped ${plural(dupes,'duplicate row')} where statements overlapped.`:''));
   setup(true);requestAnimationFrame(()=>go(1));
  }catch(err){msg(err.message||'Couldn\'t read those files.',true)}};
@@ -407,7 +419,7 @@ const drop=$('drop');
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>readFiles(e.dataTransfer.files));
 $('sample').addEventListener('click',()=>{if(!$('name').value.trim())$('name').value='Sam';run([{text:SAMPLE,name:'the sample statement'}],'the sample statement')});
-$('off').addEventListener('change',()=>{if(lastFiles)run(lastFiles,lastLabel)});
+['off','inp'].forEach(id=>$(id).addEventListener('change',()=>{if(lastFiles)run(lastFiles,lastLabel)}));
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('again').addEventListener('click',()=>{$('file').value='';msg('');setup(false);go(0)});
 setup(false);
