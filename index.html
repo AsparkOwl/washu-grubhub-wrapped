@@ -206,7 +206,7 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
     <div class="pic anim"><div class="pair" id="ext"></div></div>
   </section>
   <section class="card c7" hidden>
-    <div class="words anim"><p class="kick">That's a wrap</p><h2>Your WashU Dining Recap card</h2><p id="s9p"></p><div class="btns"><button type="button" class="btn" id="save">Save as image</button><button type="button" class="btn" id="share">Share</button><button type="button" class="btn alt" id="copy">Copy site link</button><button type="button" class="btn alt" id="again">Start over</button></div><p class="msg" id="smsg" role="status"></p></div>
+    <div class="words anim"><p class="kick">That's a wrap</p><h2>Your WashU Dining Recap card</h2><p id="s9p"></p><div class="btns"><button type="button" class="btn" id="save">Save as image</button></div><p class="msg" id="smsg" role="status"></p></div>
     <div class="pic anim"><div class="sum" id="sum"></div></div>
   </section>
 </main>
@@ -423,7 +423,6 @@ const drop=$('drop');
 drop.addEventListener('drop',e=>readFiles(e.dataTransfer.files));
 $('sample').addEventListener('click',()=>{if(!$('name').value.trim())$('name').value='Sam';run([{text:SAMPLE,name:'the sample statement'}],'the sample statement')});
 $('form').addEventListener('submit',e=>e.preventDefault());
-$('again').addEventListener('click',()=>{$('file').value='';msg('');setup(false);go(0)});
 
 /* share card: drawn on a canvas at Instagram-story size */
 const SITE=/^https?:/.test(location.protocol)?location.origin+location.pathname:'https://asparkowl.github.io/washu-grubhub-wrapped/';
@@ -461,16 +460,8 @@ const fileName=()=>`washu-dining-recap-${(SUM.name||'my').toLowerCase().replace(
 const busy=(b,on)=>{$(b).disabled=on};
 $('save').addEventListener('click',async()=>{if(!SUM)return;busy('save',true);
  try{const blob=await cardImage();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
-  smsg('Saved. Look for it in your downloads. On a phone, use Share and pick Save Image to put it in your photos.')}
+  smsg('Saved. Look for it in your downloads.')}
  catch(e){smsg('Couldn\'t make the image in this browser.')}finally{busy('save',false)}});
-$('share').addEventListener('click',async()=>{if(!SUM)return;busy('share',true);
- const text=`My WashU Dining Recap ${SUM.yrTxt}: ${SUM.N} purchases, top spot ${SUM.top5[0][0]}. Make yours:`;
- try{const blob=await cardImage();const file=new File([blob],fileName(),{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text+' '+SITE});smsg('')}
-  else if(navigator.share){await navigator.share({title:'WashU Dining Recap',text,url:SITE});smsg('')}
-  else{await navigator.clipboard.writeText(text+' '+SITE);smsg('Sharing isn\'t available in this browser, so a message with the link was copied. Use Save as image for the picture.')}}
- catch(e){if(e&&e.name!=='AbortError')smsg('Couldn\'t open sharing here. Try Save as image instead.')}finally{busy('share',false)}});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(SITE);smsg('Link copied: '+SITE)}catch(e){smsg('Copy this link: '+SITE)}});
 setup(false);
 }
 </script>
