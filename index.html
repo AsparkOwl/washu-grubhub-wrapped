@@ -499,7 +499,13 @@ deck.addEventListener('touchmove',e=>{if(!t0)return;const t=e.touches[0],dx=t0.x
  if(t0.axis==='y'){const step=t0.ly-t.clientY;t0.ly=t.clientY;const c=cards[cur];
   if(!t0.moved&&innerScroll(c,step)){c.scrollTop+=step;t0.y=t.clientY;return}}
  const dd=t0.axis==='x'?dx:t0.y-t.clientY;t0.moved=true;target=clampT(t0.start+dd/(innerHeight*.75))},{passive:false});
-deck.addEventListener('touchend',()=>{if(t0&&t0.moved){const d=target-t0.start;target=clampT(Math.abs(d)>.12?t0.start+Math.sign(d):t0.start)}t0=null});
+/* tap or click the right half for the next card, the left half for the previous one */
+let lastSwipe=0;
+const isControl=el=>el.closest('input,button,label,a,select,textarea,.ticket,.btns');
+deck.addEventListener('click',e=>{if(isControl(e.target)||Date.now()-lastSwipe<400)return;if(getSelection&&String(getSelection()).length)return;
+ go(target+(e.clientX>=innerWidth/2?1:-1))});
+deck.addEventListener('mousemove',e=>{deck.style.cursor=isControl(e.target)?'':(e.clientX>=innerWidth/2?(cur<cards.length-1?'e-resize':''):(cur>0?'w-resize':''))});
+deck.addEventListener('touchend',()=>{if(t0&&t0.moved){lastSwipe=Date.now();const d=target-t0.start;target=clampT(Math.abs(d)>.12?t0.start+Math.sign(d):t0.start)}t0=null});
 const setup=show=>{all.slice(1).forEach(c=>c.hidden=!show);all.slice(1).forEach(c=>{if(!show)c.classList.remove('on')});cards=show?all:[all[0]];prog.innerHTML=cards.map(()=>'<i></i>').join('');
  progress=target=0;cur=-1;place();set(0)};
 requestAnimationFrame(tick);
