@@ -265,7 +265,7 @@ function extract(files,opt){
  const {tx,dupes}=mergeTx(files);
  const isGH=d=>/_online_/i.test(d)&&!/off campus/i.test(d);
  const isOff=d=>/off campus/i.test(d)&&/grubhub/i.test(d);
- const notFood=d=>/laundry|print|bookstore|parking|copy|transfer|deposit|adjust/i.test(d);
+ const notFood=d=>/laundry|print|bookstore|parking|copy|transfer|deposit|adjust|vending/i.test(d);
  const isInPerson=d=>!isGH(d)&&!/off campus/i.test(d)&&!notFood(d)&&/[A-Za-z]{2}/.test(d)&&!/^[A-Fa-f0-9]{12,}$/.test(d.trim());
  const keep=tx.filter(t=>isGH(t.desc)||(opt.off&&isOff(t.desc))||(opt.inPerson&&isInPerson(t.desc)));
  keep.sort((a,b)=>a.dt-b.dt||a.amt-b.amt);
@@ -282,6 +282,8 @@ function describe(desc){
  desc=desc.replace(/[‘’]/g,"'");
  const [left,right='']=desc.split(/_online_/i);
  const parts=left.split('_').map(x=>x.trim()).filter(x=>x&&!isFloor(x));
+ const ff=(parts[0]||'').match(/^FF\s+(.+)$/);
+ if(ff)return ["Farmer's Fridge","Farmer's Fridge",ff[1]];
  const dining=(parts[0]||'').match(/^(.+?)\s+Dining$/i);
  if(dining&&parts[1]){const n=cleanName(parts[1]);return [n,n,dining[1]]}
  const loc=cleanName(parts[0]||left),bld=parts[1]||loc;
