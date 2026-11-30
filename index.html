@@ -76,6 +76,7 @@ h1,h2,.big{perspective:700px}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
 .ticket label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:6px}
 .ticket input[type=text]{font:16px Archivo,sans-serif;padding:11px 12px;border:2px solid rgba(0,0,0,.25);border-radius:10px;background:#fff;color:var(--ink)}
+.ticket input[type=text]::placeholder{color:#a39a8e;opacity:1}
 .ticket input[type=text]:focus{outline:3px solid var(--tomato);outline-offset:1px}
 .chk{flex-direction:row!important;align-items:center;gap:10px!important}
 .chk input{width:20px;height:20px;accent-color:var(--tomato)}
@@ -228,7 +229,7 @@ h1,h2,.big{perspective:700px}
           <input type="file" id="file" accept=".csv,text/csv" multiple>
         </label>
         <label for="name">Your first name, for the cards (optional)
-          <input type="text" id="name" autocomplete="given-name" placeholder="Forest">
+          <input type="text" id="name" autocomplete="off" placeholder="Forest">
         </label>
                 <div class="btns"><button type="button" class="btn alt" id="sample">Try a sample statement</button></div>
         <p class="msg" id="msg" role="status"></p>
@@ -576,10 +577,10 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input[type=text]'))
 
 const msg=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
 let lastFiles=null,lastLabel='';
-const run=(files,label)=>{lastFiles=files;lastLabel=label;
+const run=(files,label,fallbackName='')=>{lastFiles=files;lastLabel=label;
  try{const {orders,refunds,dupes}=extract(files,{off:false,inPerson:true});
   if(!orders.length){msg(`No campus dining purchases found in ${label}. Check that it's a Bear Bucks or Meal Points statement with descriptions like "Cafe_Building_Online_Grubhub".`,true);return}
-  render(orders,$('name').value.trim(),refunds);msg(`Found ${plural(orders.length,'order')} in ${label}.`+(dupes?` Skipped ${plural(dupes,'duplicate row')} where statements overlapped.`:''));
+  render(orders,$('name').value.trim()||fallbackName,refunds);msg(`Found ${plural(orders.length,'order')} in ${label}.`+(dupes?` Skipped ${plural(dupes,'duplicate row')} where statements overlapped.`:''));
   setup(true);if(document.activeElement)document.activeElement.blur();requestAnimationFrame(()=>go(1));
  }catch(err){msg(err.message||'Couldn\'t read those files.',true)}};
 const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({text:String(r.result),name:f.name});r.onerror=()=>rej(new Error(`Couldn't read ${f.name}.`));r.readAsText(f)});
@@ -592,7 +593,7 @@ const drop=$('drop');
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>readFiles(e.dataTransfer.files));
-$('sample').addEventListener('click',()=>{if(!$('name').value.trim())$('name').value='Forest';run([{text:SAMPLE,name:'the sample statement'}],'the sample statement')});
+$('sample').addEventListener('click',()=>run([{text:SAMPLE,name:'the sample statement'}],'the sample statement','Forest'));
 $('form').addEventListener('submit',e=>e.preventDefault());
 
 /* share card: drawn on a canvas at Instagram-story size */
