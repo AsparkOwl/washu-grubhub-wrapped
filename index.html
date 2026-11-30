@@ -325,7 +325,7 @@ function extract(files,opt){
  const {tx,dupes}=mergeTx(files);
  const isGH=d=>/_online_/i.test(d)&&!/off campus/i.test(d);
  const isOff=d=>/off campus/i.test(d)&&/grubhub/i.test(d);
- const notFood=d=>/laundry|print|bookstore|parking|copy|transfer|deposit|adjust|vending/i.test(d);
+ const notFood=d=>/laundry|print|bookstore|parking|copy|transfer|deposit|adjust|vending|revoke|meal plan|refund|balance/i.test(d);
  const isInPerson=d=>!isGH(d)&&!/off campus/i.test(d)&&!notFood(d)&&/[A-Za-z]{2}/.test(d)&&!/^[A-Fa-f0-9]{12,}$/.test(d.trim());
  const keep=tx.filter(t=>isGH(t.desc)||(opt.off&&isOff(t.desc))||(opt.inPerson&&isInPerson(t.desc)));
  keep.sort((a,b)=>a.dt-b.dt||a.amt-b.amt);
@@ -335,7 +335,7 @@ function extract(files,opt){
  return {orders:charges.map(t=>{const [spot,loc,bld]=describe(t.desc);const dt=t.dt;return {dt,d:dkey(dt),t:pad(dt.getHours())+':'+pad(dt.getMinutes()),spot,loc,bld,gh:/_online_/i.test(t.desc),amt:-t.amt,h:dt.getHours(),wd:dt.getDay(),m:dt.getMonth(),y:dt.getFullYear()}}),refunds,total:tx.length,dupes};
 }
 /* friendlier names for places that show up under a different name on the statement */
-const RENAME=[[/^BD\s+Servery$/i,'BD'],[/^Whispers\s+Cafe$/i,'Corner 17'],[/^Beast\s+BBQ$/i,'Beast Craft BBQ'],[/^Cherry\s+Tree$/i,'Cherry Tree Cafe'],[/^Bytes(\s+Caf[eé])?$/i,'The Fattened Caf'],[/^Neapolit[a-z]*n$/i,'Crushed Red'],[/^(BD\s+)?Paws\s*(&|and)\s*Go$/i,'Paws & Go']];
+const RENAME=[[/^BD\s+Servery$/i,'BD'],[/^Whispers\s+Cafe$/i,'Corner 17'],[/^Beast\s+BBQ$/i,'Beast Craft BBQ'],[/^Cherry\s+Tree$/i,'Cherry Tree Cafe'],[/^Bytes(\s+Caf[eé])?$/i,'The Fattened Caf'],[/^Neapolit[a-z]*n$/i,'Crushed Red'],[/^Ibby'?s$/i,"Ibby's Express"],[/^La\s*Joy'?s?(\s+Coffee(\s+Caf[eé])?)?$/i,"LaJoy's"],[/^Coffee\s*stamp$/i,'Coffee Stamp'],[/^(BD\s+)?Paws\s*(&|and)\s*Go$/i,'Paws & Go']];
 const cleanName=n=>RENAME.reduce((x,[re,to])=>x.replace(re,to),n.replace(/^zz/i,'').replace(/\s+Mashgin$/i,'').trim());
 const isFloor=x=>/^(\d+(st|nd|rd|th)?\s*floor|ground\s*floor|basement|lower\s*level|level\s*\w+|\d+)$/i.test(x);
 function describe(desc){
