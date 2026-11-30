@@ -28,10 +28,6 @@ body{background:var(--ink);color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif
 .fly{position:absolute;left:var(--x);top:var(--y);will-change:transform}
 .fly svg{display:block;width:var(--s);height:var(--s);will-change:transform}
 .burst{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;z-index:5;border-radius:3px}
-.wipe{position:fixed;inset:-35%;z-index:60;pointer-events:none;display:flex;flex-direction:column;transform:rotate(-14deg)}
-.wipe.back{scale:-1 1}
-.wipe i{flex:1;transform:translateX(-115%)}
-.flashw{position:fixed;inset:0;z-index:59;background:#fff;pointer-events:none;opacity:0}
 .rib{position:absolute;left:0;width:200%;height:220px;margin-top:-110px;will-change:transform}
 .rib svg{display:block;width:100%;height:100%;overflow:visible}
 .ribw{position:absolute;left:-15%;width:130%;height:0;transform:rotate(var(--rr))}
@@ -40,9 +36,12 @@ body{background:var(--ink);color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif
 .doo path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .beam{position:absolute;bottom:-10%;width:90vmax;height:130vh;margin-left:-45vmax;transform-origin:50% 100%;background:conic-gradient(from -14deg at 50% 100%,transparent 0deg,rgba(255,255,255,.26) 14deg,transparent 28deg);will-change:transform;mix-blend-mode:soft-light}
 .c2 .beam,.c5 .beam,.c7 .beam{background:conic-gradient(from -14deg at 50% 100%,transparent 0deg,rgba(255,255,255,.55) 14deg,transparent 28deg)}
-.card.leaving .words,.card.leaving .pic{transition:opacity .38s ease,transform .45s cubic-bezier(.5,0,.75,0);opacity:0}
-.card.leaving .words{transform:translateY(-36px)}
-.card.leaving .pic{transform:scale(.88) rotate(-4deg)}
+.card.keep{visibility:visible;z-index:1}
+.card.cur{z-index:2}
+.card.leaving{transition:transform 1.05s cubic-bezier(.65,0,.35,1);transform:scale(1.08)}
+.card.leaving .words,.card.leaving .pic{transition:opacity .7s ease,transform 1s cubic-bezier(.65,0,.35,1);opacity:0}
+.card.leaving .words{transform:translateY(-40px) scale(.96)}
+.card.leaving .pic{transform:scale(.8) rotate(-6deg)}
 .card>.words,.card>.pic{position:relative}
 .words{display:flex;flex-direction:column;gap:14px}
 .kick{font-weight:600;font-size:clamp(17px,2vw,22px);margin:0;opacity:.92}
@@ -157,8 +156,6 @@ h1,h2,.big{perspective:700px}
 .fly svg{animation:var(--spin) var(--sd) linear infinite}
 .card:not(.cur) .fx *{animation-play-state:paused}
 .burst{animation:burst var(--bd,1.1s) cubic-bezier(.15,.7,.3,1) forwards}
-.wipe i{animation:band 1.15s cubic-bezier(.65,0,.35,1) both;animation-delay:calc(var(--k)*30ms)}
-.flashw{animation:flash .6s ease-out forwards}
 .card.on .words.anim>.big{animation:punch .9s cubic-bezier(.2,1.6,.4,1) .1s both}
 .card.on .row .f{animation:growX 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.45s + var(--i,0)*90ms)}
 .card.on .sticker{animation:stamp .9s cubic-bezier(.3,1.3,.5,1) .55s both,bob 2.6s ease-in-out 1.5s infinite alternate}
@@ -506,8 +503,7 @@ const countUp=card=>{card.querySelectorAll('[data-count]').forEach(el=>{const to
  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1&&card.classList.contains('on'))requestAnimationFrame(step);else el.textContent=fmt(to)};requestAnimationFrame(step)})};
 /* flashy mode: every card has flowing silk ribbons, self-drawing doodles, swinging spotlights,
    twinkling sparkles and
-   shapes flying past. Changing cards sweeps bands of the next card's colors across the screen
-   with a white flash, then everything springs in and confetti bursts. */
+   shapes flying past. */
 const SHAPES=[
  c=>`<svg viewBox="0 0 40 40"><path d="M20 2 L24 16 L38 20 L24 24 L20 38 L16 24 L2 20 L16 16Z" fill="${c}"/></svg>`,
  c=>`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="${c}" stroke-width="6"/></svg>`,
@@ -543,14 +539,21 @@ const set=i=>{cur=i;cards.forEach((c,j)=>{c.classList.toggle('cur',j===i);c.clas
  const one=cards.length===1;$('count').textContent=one?'':`${i+1} of ${cards.length}`;prog.style.display=one?'none':'';document.querySelector('.nav').style.display=one?'none':'';
  $('prev').disabled=i===0;$('next').disabled=i===cards.length-1;splitWords(cards[i]);countUp(cards[i])};
 let moving=false,queued=null;
+/* changing cards: the next card opens as a widening circle from where you tapped (or from the
+   side you're heading toward) while the old card's words and picture melt away underneath and
+   the new card's words and picture already spring in, so the two overlap instead of cutting. */
+let tapAt=null;
 const go=i=>{i=Math.max(0,Math.min(cards.length-1,i));if(i===cur)return;if(moving){queued=i;return}
- if(still.matches||cur<0){set(i);return}
- moving=true;const nc=cards[i],cols=palette4(nc),m=mainOf(nc);
- const w=document.createElement('div');w.className='wipe'+(i>cur?'':' back');
- w.innerHTML=[cols[0],m,cols[1],cols[3],cols[2],m,cols[0]].map((c,k)=>`<i style="background:${c};--k:${k}"></i>`).join('');
- const old=cards[cur];old.classList.add('leaving');document.body.appendChild(w);
- setTimeout(()=>{old.classList.remove('leaving');set(i);const f=document.createElement('div');f.className='flashw';document.body.appendChild(f);setTimeout(()=>f.remove(),500);burst(nc)},665);
- setTimeout(()=>{w.remove();moving=false;if(queued!==null){const q=queued;queued=null;go(q)}},1350)};
+ if(still.matches||cur<0){set(i);tapAt=null;return}
+ moving=true;const old=cards[cur],nc=cards[i],fwd=i>cur,W=innerWidth,H=innerHeight;
+ const ox=tapAt?tapAt[0]:(fwd?W*.92:W*.08),oy=tapAt?tapAt[1]:H*.5;tapAt=null;
+ const R=Math.hypot(Math.max(ox,W-ox),Math.max(oy,H-oy))+40;
+ old.classList.add('keep','leaving');
+ nc.style.transition='none';nc.style.clipPath=`circle(0px at ${ox}px ${oy}px)`;
+ set(i);void nc.offsetWidth;
+ nc.style.transition='clip-path 1.05s cubic-bezier(.65,0,.35,1)';nc.style.clipPath=`circle(${R}px at ${ox}px ${oy}px)`;
+ setTimeout(()=>burst(nc),420);
+ setTimeout(()=>{old.classList.remove('keep','leaving');nc.style.transition='';nc.style.clipPath='';moving=false;if(queued!==null){const q=queued;queued=null;go(q)}},1100)};
 /* a card that scrolls on its own (phones) keeps the gesture until it reaches its edge */
 const innerScroll=(card,dy)=>card&&card.scrollHeight>card.clientHeight+4&&(dy>0?card.scrollTop+card.clientHeight<card.scrollHeight-2:card.scrollTop>2);
 let wheelAcc=0,wheelLock=0;
@@ -565,7 +568,7 @@ deck.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],d
  if(t0.axis&&!t0.scrolled&&Math.abs(dd)>45){lastSwipe=Date.now();go(cur+Math.sign(dd))}t0=null});
 /* tap or click the right half for the next card, the left half for the previous one */
 const isControl=el=>el.closest('input,button,label,a,select,textarea,.ticket,.btns');
-deck.addEventListener('click',e=>{if(isControl(e.target)||Date.now()-lastSwipe<400)return;if(getSelection&&String(getSelection()).length)return;go(cur+(e.clientX>=innerWidth/2?1:-1))});
+deck.addEventListener('click',e=>{if(isControl(e.target)||Date.now()-lastSwipe<400)return;if(getSelection&&String(getSelection()).length)return;tapAt=[e.clientX,e.clientY];go(cur+(e.clientX>=innerWidth/2?1:-1))});
 deck.addEventListener('mousemove',e=>{deck.style.cursor=isControl(e.target)?'':(e.clientX>=innerWidth/2?(cur<cards.length-1?'e-resize':''):(cur>0?'w-resize':''))});
 const setup=show=>{all.slice(1).forEach(c=>{c.hidden=!show;c.classList.remove('on','cur')});cards=show?all:[all[0]];prog.innerHTML=cards.map(()=>'<i></i>').join('');cur=-1;set(0)};
 $('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
