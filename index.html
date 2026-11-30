@@ -66,6 +66,7 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
 .note{font-size:14px;opacity:.9}
 .bars{width:100%;display:flex;flex-direction:column;gap:12px}
 .sticker{position:absolute;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 12px 0 rgba(0,0,0,.18),0 0 0 6px rgba(255,255,255,.35)}
+.sticker[hidden]{display:none}
 .sticker img{width:84%;height:84%;object-fit:contain}
 .mini{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;vertical-align:middle;margin-right:8px;box-shadow:0 3px 0 rgba(0,0,0,.18);flex:none}
 .mini img{width:86%;height:86%;object-fit:contain}
@@ -300,8 +301,12 @@ function describe(desc){
  return [gh?loc:cleanName(station),loc,bld]}
 
 /* restaurant logos, keyed by the name shown on the cards */
-const LOGOS={'collins farms':'logos/collins-farms.png'};
-const logoFor=n=>LOGOS[String(n).toLowerCase()]||'';
+/* a logo can be one file, or {big, small} where small is used for the little stickers */
+const LOGOS={
+ 'collins farms':'logos/collins-farms.png',
+ 'corner 17':{big:'logos/corner-17.png',small:'logos/corner-17-icon.png'}
+};
+const logoFor=(n,size='big')=>{const l=LOGOS[String(n).toLowerCase()];return !l?'':typeof l==='string'?l:(l[size]||l.big||'')};
 /* rendering */
 let SUM=null;
 const tally=(O,f,v=()=>1)=>{const m=new Map;O.forEach(o=>m.set(f(o),(m.get(f(o))||0)+v(o)));return [...m].sort((a,b)=>b[1]-a[1])};
@@ -348,7 +353,7 @@ function render(O,name,refunds){
  const ob2=new ResizeObserver(drawRing);ob2.observe(ring);observers.push(ob2);
 
  const top5=spots.slice(0,5);
- $('top').innerHTML=top5.map(([s,c],i)=>`<div class="row"><span class="nm">${logoFor(s)?`<i class="mini" style="--i:${i}"><img src="${logoFor(s)}" alt=""></i>`:''}<span>${i+1}. ${esc(s)}</span></span><span class="t"><span class="f" style="--i:${i};width:${c/top5[0][1]*100}%;background:${palette[i]}"></span></span><b style="--i:${i}">${c}</b></div>`).join('');
+ $('top').innerHTML=top5.map(([s,c],i)=>`<div class="row"><span class="nm">${logoFor(s,'small')?`<i class="mini" style="--i:${i}"><img src="${logoFor(s,'small')}" alt=""></i>`:''}<span>${i+1}. ${esc(s)}</span></span><span class="t"><span class="f" style="--i:${i};width:${c/top5[0][1]*100}%;background:${palette[i]}"></span></span><b style="--i:${i}">${c}</b></div>`).join('');
  $('s4p').textContent=spots.length>1?`After ${topS}, ${spots[1][0]} came next with ${plural(spots[1][1],'order')}.`+(spots.length>5?` ${plural(spots.length-5,'more spot')} didn't make the top five.`:''):`One spot, all year. That's loyalty.`;
 
  const byH=new Array(24).fill(0);O.forEach(o=>byH[o.h]++);const mh=Math.max(...byH),pk=byH.indexOf(mh);
@@ -445,7 +450,7 @@ const SITE=/^https?:/.test(location.protocol)?location.origin+location.pathname:
 const smsg=t=>{$('smsg').textContent=t};
 const loadImg=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
 async function cardImage(){
- const imgs={};await Promise.all(SUM.top5.map(async([n])=>{const l=logoFor(n);if(l)imgs[n]=await loadImg(l)}));
+ const imgs={};await Promise.all(SUM.top5.map(async([n])=>{const l=logoFor(n,'small');if(l)imgs[n]=await loadImg(l)}));
  try{await Promise.all(['900 120px Archivo','800 40px Archivo','600 30px Archivo'].map(f=>document.fonts.load(f)))}catch(e){}
  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const S=SUM;
  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ff6a3d');g.addColorStop(.5,'#e8452c');g.addColorStop(1,'#7a1f5c');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -469,7 +474,7 @@ async function cardImage(){
  S.top5.forEach(([n,cnt],i)=>{const ry=y+i*82;x.fillStyle='rgba(255,255,255,.72)';x.beginPath();x.roundRect(pad,ry,W-pad*2,64,16);x.fill();
   const bw=Math.max(64,(W-pad*2)*cnt/mx);x.fillStyle=cols[i];x.beginPath();x.roundRect(pad,ry,bw,64,16);x.fill();
   let lx=pad+24;const im=imgs[n];
-  if(im){x.fillStyle='#fff';x.beginPath();x.arc(pad+36,ry+32,27,0,7);x.fill();const z=46;x.drawImage(im,pad+36-z/2,ry+32-z/2,z,z);lx=pad+76}
+  if(im){x.fillStyle='#fff';x.beginPath();x.arc(pad+36,ry+32,27,0,7);x.fill();const z=44,k=Math.min(z/im.width,z/im.height),iw=im.width*k,ih=im.height*k;x.drawImage(im,pad+36-iw/2,ry+32-ih/2,iw,ih);lx=pad+76}
   x.fillStyle='#161212';const label=`${i+1}. ${n}`;fit(label,800,34,W-pad-160-lx);
   x.fillText(label,lx,ry+44);
   x.fillStyle='#161212';x.font=F(900,36);x.textAlign='right';x.fillText(String(cnt),W-pad-22,ry+45);x.textAlign='left'});
