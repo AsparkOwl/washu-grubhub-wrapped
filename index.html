@@ -106,15 +106,15 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
     <div class="words">
       <p class="kick">Campus Eats Recap</p>
       <h1>Your year of campus dining, card by card</h1>
-      <p>Drop in your Bear Bucks statement as a CSV. You get a recap of every Grubhub campus order on it: your top spots, your go-to hour, your busiest month and your longest streak.</p>
-      <p class="note">Your file never leaves this page. It's read in your browser and isn't uploaded or saved anywhere.</p>
+      <p>Drop in your Bear Bucks statements as CSVs, one or several. You get a recap of every Grubhub campus order in them: your top spots, your go-to hour, your busiest month and your longest streak.</p>
+      <p class="note">Your files never leave this page. They're read in your browser and isn't uploaded or saved anywhere.</p>
     </div>
     <div class="pic">
       <form class="ticket" id="form">
         <label class="drop" id="drop" for="file">
-          <strong>Drop your CSV here</strong>
-          <span>or click to choose a file</span>
-          <input type="file" id="file" accept=".csv,text/csv">
+          <strong>Drop your CSVs here</strong>
+          <span>or click to choose files. Add several statements to cover more months.</span>
+          <input type="file" id="file" accept=".csv,text/csv" multiple>
         </label>
         <label for="name">Your first name, for the cards (optional)
           <input type="text" id="name" autocomplete="given-name" placeholder="Alex">
@@ -198,20 +198,29 @@ const money2=s=>{s=String(s).replace(/[$,\s]/g,'');let neg=false;if(/^\(.*\)$/.t
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 
-function extract(text,withOff){
- const rows=parseCSV(text.replace(/^﻿/,''));if(rows.length<2)throw new Error('That file looks empty.');
+function readTx(text,name){
+ const rows=parseCSV(text.replace(/^﻿/,''));if(rows.length<2)throw new Error(`${name} looks empty.`);
  const head=rows[0].map(h=>h.trim().toLowerCase());
  const iD=head.findIndex(h=>h.includes('date')),iS=head.findIndex(h=>h.includes('desc')),iA=head.findIndex(h=>h.includes('amount'));
- if(iD<0||iS<0||iA<0)throw new Error('Couldn\'t find Date, Description and Amount columns in that file.');
+ if(iD<0||iS<0||iA<0)throw new Error(`Couldn't find Date, Description and Amount columns in ${name}.`);
  const tx=[];rows.slice(1).forEach(r=>{const dt=parseDate(r[iD]||''),amt=money2(r[iA]||''),desc=(r[iS]||'').trim();if(dt&&amt!==null&&desc)tx.push({dt,amt,desc})});
+ return tx}
+/* merge several statements: a row that shows up in more than one file (overlapping date ranges) counts once */
+function mergeTx(files){
+ const best=new Map;let dupes=0;
+ files.forEach(f=>{const per=new Map;readTx(f.text,f.name).forEach(t=>{const k=t.dt.getTime()+'|'+t.desc+'|'+t.amt.toFixed(2);if(!per.has(k))per.set(k,[]);per.get(k).push(t)});
+  per.forEach((list,k)=>{const cur=best.get(k);if(!cur)best.set(k,list);else{dupes+=Math.min(cur.length,list.length);if(list.length>cur.length)best.set(k,list)}})});
+ return {tx:[...best.values()].flat(),dupes}}
+function extract(files,withOff){
+ const {tx,dupes}=mergeTx(files);
  const isCampus=d=>/_online_/i.test(d)&&!/off campus/i.test(d);
  const isOff=d=>/off campus/i.test(d)&&/grubhub/i.test(d);
  const keep=tx.filter(t=>isCampus(t.desc)||(withOff&&isOff(t.desc)));
- keep.sort((a,b)=>a.dt-b.dt);
+ keep.sort((a,b)=>a.dt-b.dt||a.amt-b.amt);
  /* a positive amount is a refund: cancel it against the matching charge */
  const charges=[];let refunds=0;
  keep.forEach(t=>{if(t.amt<0)charges.push(t);else if(t.amt>0){for(let i=charges.length-1;i>=0;i--){const c=charges[i];if(c.desc===t.desc&&Math.abs(c.amt+t.amt)<.005){charges.splice(i,1);refunds++;break}}}});
- return {orders:charges.map(t=>{const [spot,loc,bld]=describe(t.desc);const dt=t.dt;return {dt,d:dkey(dt),t:pad(dt.getHours())+':'+pad(dt.getMinutes()),spot,loc,bld,amt:-t.amt,h:dt.getHours(),wd:dt.getDay(),m:dt.getMonth(),y:dt.getFullYear()}}),refunds,total:tx.length};
+ return {orders:charges.map(t=>{const [spot,loc,bld]=describe(t.desc);const dt=t.dt;return {dt,d:dkey(dt),t:pad(dt.getHours())+':'+pad(dt.getMinutes()),spot,loc,bld,amt:-t.amt,h:dt.getHours(),wd:dt.getDay(),m:dt.getMonth(),y:dt.getFullYear()}}),refunds,total:tx.length,dupes};
 }
 function describe(desc){
  if(/off campus/i.test(desc))return ['Off-campus Grubhub','Off campus','Off campus'];
@@ -318,22 +327,25 @@ $('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('cl
 document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
 
 const msg=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
-let lastText=null,lastLabel='';
-const run=(text,label)=>{lastText=text;lastLabel=label;
- try{const {orders,refunds}=extract(text,$('off').checked);
+let lastFiles=null,lastLabel='';
+const run=(files,label)=>{lastFiles=files;lastLabel=label;
+ try{const {orders,refunds,dupes}=extract(files,$('off').checked);
   if(!orders.length){msg(`No campus Grubhub orders found in ${label}. Check that it's a Bear Bucks statement with descriptions like "Cafe_Building_Online_Grubhub".`,true);return}
-  render(orders,$('name').value.trim(),refunds);msg(`Found ${plural(orders.length,'order')} in ${label}.`);
+  render(orders,$('name').value.trim(),refunds);msg(`Found ${plural(orders.length,'order')} in ${label}.`+(dupes?` Skipped ${plural(dupes,'duplicate row')} where statements overlapped.`:''));
   setup(true);requestAnimationFrame(()=>go(1));
- }catch(err){msg(err.message||'Couldn\'t read that file.',true)}};
-const readFile=f=>{if(!f)return;if(f.size>5e6){msg('That file is too big for a statement.',true);return}
- const r=new FileReader();r.onload=()=>run(String(r.result),f.name);r.onerror=()=>msg('Couldn\'t read that file.',true);r.readAsText(f)};
-$('file').addEventListener('change',e=>readFile(e.target.files[0]));
+ }catch(err){msg(err.message||'Couldn\'t read those files.',true)}};
+const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({text:String(r.result),name:f.name});r.onerror=()=>rej(new Error(`Couldn't read ${f.name}.`));r.readAsText(f)});
+const readFiles=async list=>{const fs=[...(list||[])].filter(f=>/\.csv$/i.test(f.name)||/csv/.test(f.type));
+ if(!fs.length){msg('Choose one or more .csv files.',true);return}
+ if(fs.some(f=>f.size>5e6)){msg('One of those files is too big for a statement.',true);return}
+ try{const files=await Promise.all(fs.map(readText));run(files,files.length===1?files[0].name:`${files.length} statements`)}catch(err){msg(err.message,true)}};
+$('file').addEventListener('change',e=>readFiles(e.target.files));
 const drop=$('drop');
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
-drop.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
-$('sample').addEventListener('click',()=>{if(!$('name').value.trim())$('name').value='Sam';run(SAMPLE,'the sample statement')});
-$('off').addEventListener('change',()=>{if(lastText)run(lastText,lastLabel)});
+drop.addEventListener('drop',e=>readFiles(e.dataTransfer.files));
+$('sample').addEventListener('click',()=>{if(!$('name').value.trim())$('name').value='Sam';run([{text:SAMPLE,name:'the sample statement'}],'the sample statement')});
+$('off').addEventListener('change',()=>{if(lastFiles)run(lastFiles,lastLabel)});
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('again').addEventListener('click',()=>{$('file').value='';msg('');setup(false);go(0)});
 setup(false);
