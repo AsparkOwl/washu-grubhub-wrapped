@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WashU Grubhub Wrapped</title>
+<title>WashU Dining Recap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -151,7 +151,7 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
 <main class="deck" id="deck">
   <section class="card c1" id="start">
     <div class="words">
-      <p class="kick">Campus Eats Recap</p>
+      <p class="kick">WashU Dining Recap</p>
       <h1>Your year of campus dining</h1>
       <p>Drop in your Bear Bucks statements as CSVs, one or several. You get a recap of everything you bought at campus dining spots, from Grubhub orders to purchases at the register: your top spots, your go-to hour, your busiest month and your longest streak.</p>
       <p class="note">Your files never leave this page. They're read in your browser and isn't uploaded or saved anywhere.</p>
@@ -206,7 +206,7 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
     <div class="pic anim"><div class="pair" id="ext"></div></div>
   </section>
   <section class="card c7" hidden>
-    <div class="words anim"><p class="kick">That's a wrap</p><h2>Your campus eats card</h2><p id="s9p"></p><div class="btns"><button type="button" class="btn" id="save">Save as image</button><button type="button" class="btn" id="share">Share</button><button type="button" class="btn alt" id="copy">Copy site link</button><button type="button" class="btn alt" id="again">Start over</button></div><p class="msg" id="smsg" role="status"></p></div>
+    <div class="words anim"><p class="kick">That's a wrap</p><h2>Your WashU Dining Recap card</h2><p id="s9p"></p><div class="btns"><button type="button" class="btn" id="save">Save as image</button><button type="button" class="btn" id="share">Share</button><button type="button" class="btn alt" id="copy">Copy site link</button><button type="button" class="btn alt" id="again">Start over</button></div><p class="msg" id="smsg" role="status"></p></div>
     <div class="pic anim"><div class="sum" id="sum"></div></div>
   </section>
 </main>
@@ -318,7 +318,7 @@ function render(O,name,refunds){
  $('s2n').textContent=money(total);$('s2n').dataset.count=total;$('s2n').dataset.fmt='money';
  $('s2p').textContent=`That's about ${money(total/N)} an order. Your most common total was $${amts[0][0]}, ${amts[0][1]===1?'once':plural(amts[0][1],'time')}.`;
  const shown=spots.slice(0,8),rest=spots.slice(8);
- $('receipt').innerHTML=`<h3>Campus Eats</h3><div class="sm">${esc(span)} · ${plural(N,'order')}</div>`+
+ $('receipt').innerHTML=`<h3>WashU Dining Recap</h3><div class="sm">${esc(span)} · ${plural(N,'order')}</div>`+
   shown.map(([s,c],i)=>`<div class="line" style="--i:${i}"><span>${c}× ${esc(s)}</span><span>${money(spend.get(s))}</span></div>`).join('')+
   (rest.length?`<div class="line"><span>${plural(rest.length,'other spot')}</span><span>${money(rest.reduce((t,[s])=>t+spend.get(s),0))}</span></div>`:'')+
   `<div class="line tot" style="--i:${shown.length+1}"><span>Total</span><span>${money(total)}</span></div>`;
@@ -373,7 +373,7 @@ function render(O,name,refunds){
 
  $('s9p').textContent=`You went back to ${topS} ${plural(topC,'time')} and tried ${plural(spots.length,'spot')} in all. Based on ${span}.`;
  SUM={name,yrTxt,N,total,ghN,span,top5:spots.slice(0,5),day:WDL[topW],hour:hourLbl(pk),month:MN[pm],streak:best,nSpots:spots.length};
- $('sum').innerHTML=`<h3>${esc(name?name+"'s":'My')} campus eats ${esc(yrTxt)}</h3><div><small>Orders</small><b>${N}</b></div><div><small>Spent</small><b>${money(total)}</b></div><div><small>Top day</small><b>${WDL[topW]}</b></div><div><small>Top hour</small><b>${hourLbl(pk)}</b></div><div><small>Top month</small><b>${MN[pm]}</b></div><div><small>Longest streak</small><b>${plural(best,'day')}</b></div><div style="grid-column:1/-1"><small>Top spots</small><ol>${top5.map(([s,c])=>`<li>${esc(s)} (${c})</li>`).join('')}</ol></div>`;
+ $('sum').innerHTML=`<h3>${esc(name?name+"'s":'My')} WashU Dining Recap ${esc(yrTxt)}</h3><div><small>Orders</small><b>${N}</b></div><div><small>Spent</small><b>${money(total)}</b></div><div><small>Top day</small><b>${WDL[topW]}</b></div><div><small>Top hour</small><b>${hourLbl(pk)}</b></div><div><small>Top month</small><b>${MN[pm]}</b></div><div><small>Longest streak</small><b>${plural(best,'day')}</b></div><div style="grid-column:1/-1"><small>Top spots</small><ol>${top5.map(([s,c])=>`<li>${esc(s)} (${c})</li>`).join('')}</ol></div>`;
 }
 
 /* deck */
@@ -436,7 +436,7 @@ async function cardImage(){
  const F=(w,sz)=>`${w} ${sz}px Archivo, system-ui, sans-serif`;
  const fit=(t,w,sz,max)=>{x.font=F(w,sz);while(x.measureText(t).width>max&&sz>20){sz-=2;x.font=F(w,sz)}return sz};
  const pad=90;x.fillStyle='#fff';x.textBaseline='alphabetic';
- x.font=F(600,38);x.fillText(`Campus Eats ${S.yrTxt}`,pad,170);
+ x.font=F(600,38);x.fillText(`WashU Dining Recap ${S.yrTxt}`,pad,170);
  const title=(S.name?S.name+"'s":'My')+' year in food';fit(title,900,84,W-pad*2);x.fillText(title,pad,270);
  x.font=F(900,230);x.fillText(String(S.N),pad,530);const nw=x.measureText(String(S.N)).width;
  x.font=F(800,44);x.fillText(S.ghN===S.N?'Grubhub orders':'campus dining',pad+nw+34,440);x.fillText(S.ghN===S.N?'on campus':'purchases',pad+nw+34,494);
@@ -457,17 +457,17 @@ async function cardImage(){
  x.fillStyle='#fff';x.globalAlpha=.9;x.font=F(600,32);x.fillText('Make yours:',pad,1790);x.globalAlpha=1;
  fit(SITE.replace(/^https?:\/\//,'').replace(/\/$/,''),800,34,W-pad*2);x.fillText(SITE.replace(/^https?:\/\//,'').replace(/\/$/,''),pad,1838);
  return new Promise(r=>c.toBlob(r,'image/png'))}
-const fileName=()=>`campus-eats-${(SUM.name||'my').toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${SUM.yrTxt.replace(/\s+/g,'')}.png`;
+const fileName=()=>`washu-dining-recap-${(SUM.name||'my').toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${SUM.yrTxt.replace(/\s+/g,'')}.png`;
 const busy=(b,on)=>{$(b).disabled=on};
 $('save').addEventListener('click',async()=>{if(!SUM)return;busy('save',true);
  try{const blob=await cardImage();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   smsg('Saved. Look for it in your downloads. On a phone, use Share and pick Save Image to put it in your photos.')}
  catch(e){smsg('Couldn\'t make the image in this browser.')}finally{busy('save',false)}});
 $('share').addEventListener('click',async()=>{if(!SUM)return;busy('share',true);
- const text=`My campus eats ${SUM.yrTxt}: ${SUM.N} purchases, top spot ${SUM.top5[0][0]}. Make yours:`;
+ const text=`My WashU Dining Recap ${SUM.yrTxt}: ${SUM.N} purchases, top spot ${SUM.top5[0][0]}. Make yours:`;
  try{const blob=await cardImage();const file=new File([blob],fileName(),{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text+' '+SITE});smsg('')}
-  else if(navigator.share){await navigator.share({title:'Campus Eats',text,url:SITE});smsg('')}
+  else if(navigator.share){await navigator.share({title:'WashU Dining Recap',text,url:SITE});smsg('')}
   else{await navigator.clipboard.writeText(text+' '+SITE);smsg('Sharing isn\'t available in this browser, so a message with the link was copied. Use Save as image for the picture.')}}
  catch(e){if(e&&e.name!=='AbortError')smsg('Couldn\'t open sharing here. Try Save as image instead.')}finally{busy('share',false)}});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(SITE);smsg('Link copied: '+SITE)}catch(e){smsg('Copy this link: '+SITE)}});
