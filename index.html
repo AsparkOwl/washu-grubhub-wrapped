@@ -275,7 +275,8 @@ function extract(files,opt){
  return {orders:charges.map(t=>{const [spot,loc,bld]=describe(t.desc);const dt=t.dt;return {dt,d:dkey(dt),t:pad(dt.getHours())+':'+pad(dt.getMinutes()),spot,loc,bld,gh:/_online_/i.test(t.desc),amt:-t.amt,h:dt.getHours(),wd:dt.getDay(),m:dt.getMonth(),y:dt.getFullYear()}}),refunds,total:tx.length,dupes};
 }
 /* friendlier names for places that show up under a different name on the statement */
-const cleanName=n=>n.replace(/^zz/i,'').replace(/\s+Mashgin$/i,'').trim().replace(/^BD\s+Servery$/i,'BD').replace(/^Whispers\s+Cafe$/i,'Corner 17');
+const RENAME=[[/^BD\s+Servery$/i,'BD'],[/^Whispers\s+Cafe$/i,'Corner 17'],[/^Beast\s+BBQ$/i,'Beast Craft BBQ'],[/^Cherry\s+Tree$/i,'Cherry Tree Cafe']];
+const cleanName=n=>RENAME.reduce((x,[re,to])=>x.replace(re,to),n.replace(/^zz/i,'').replace(/\s+Mashgin$/i,'').trim());
 const isFloor=x=>/^(\d+(st|nd|rd|th)?\s*floor|ground\s*floor|basement|lower\s*level|level\s*\w+|\d+)$/i.test(x);
 function describe(desc){
  if(/off campus/i.test(desc))return ['Off-campus Grubhub','Off campus','Off campus'];
@@ -288,7 +289,7 @@ function describe(desc){
  if(dining&&parts[1]){const n=cleanName(parts[1]);return [n,n,dining[1]]}
  const loc=cleanName(parts[0]||left),bld=parts[1]||loc;
  const station=right.trim(),gh=/^grub\s*hub$/i.test(station)||!station;
- return [gh?loc:station,loc,bld]}
+ return [gh?loc:cleanName(station),loc,bld]}
 
 /* rendering */
 const tally=(O,f,v=()=>1)=>{const m=new Map;O.forEach(o=>m.set(f(o),(m.get(f(o))||0)+v(o)));return [...m].sort((a,b)=>b[1]-a[1])};
@@ -322,9 +323,9 @@ function render(O,name,refunds){
   (rest.length?`<div class="line"><span>${plural(rest.length,'other spot')}</span><span>${money(rest.reduce((t,[s])=>t+spend.get(s),0))}</span></div>`:'')+
   `<div class="line tot" style="--i:${shown.length+1}"><span>Total</span><span>${money(total)}</span></div>`;
 
- const [topS,topC]=spots[0],topO=O.filter(o=>o.spot===topS),topLoc=tally(topO,o=>o.loc+'|'+o.bld)[0][0].split('|');
+ const [topS,topC]=spots[0];
  $('s3h').textContent=topS;
- $('s3p').textContent=`${plural(topC,'order')} and ${money(spend.get(topS))}. That's ${Math.round(topC/N*100)}% of everything you ordered`+(topLoc[0]!==topS?`, mostly at ${topLoc[0]} in ${topLoc[1]}.`:topLoc[1]!==topS?`, picked up in ${topLoc[1]}.`:'.');
+ $('s3p').textContent=`${plural(topC,'order')} and ${money(spend.get(topS))}. That's ${Math.round(topC/N*100)}% of everything you ordered.`;
  const ring=$('ring');
  const drawRing=()=>{const W=ring.clientWidth,H=ring.clientHeight;if(!W||!H)return;const cx=W/2,cy=H/2,R=Math.min(W,H)*.42,sw=R*.32,C=2*Math.PI*(R-sw/2),f=topC/N;
   ring.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="${sw}"/><circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" class="arc" style="--len:${C*f}" stroke="#ffd166" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${cx} ${cy})"/><text x="${cx}" y="${cy+R*.12}" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="900" font-size="${R*.42}">${topC}/${N}</text><text x="${cx}" y="${cy+R*.36}" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="600" font-size="${Math.max(14,R*.11)}">orders</text>`};
@@ -370,8 +371,7 @@ function render(O,name,refunds){
  const tiles=[['Earliest order',fmtT(early.t),`${early.spot}, ${fmtD(early.dt)}`],['Latest order',fmtT(late.t),`${late.spot}, ${fmtD(late.dt)}`],['Biggest order',money(big.amt),big.spot+times(big.amt)],['Smallest order',money(cheap.amt),cheap.spot+times(cheap.amt)]];
  $('ext').innerHTML=tiles.map(([a,b,c],i)=>`<div class="tile" style="--i:${i}"><small>${esc(a)}</small><strong>${esc(b)}</strong><span>${esc(c)}</span></div>`).join('');
 
- const blds=tally(O,o=>o.bld);
- $('s9p').textContent=`${blds[0][0]} was your home base with ${plural(blds[0][1],'pickup')}`+(blds[1]?`, then ${blds[1][0]} with ${blds[1][1]}.`:'.')+` Based on ${span}.`;
+ $('s9p').textContent=`You went back to ${topS} ${plural(topC,'time')} and tried ${plural(spots.length,'spot')} in all. Based on ${span}.`;
  $('sum').innerHTML=`<h3>${esc(name?name+"'s":'My')} campus eats ${esc(yrTxt)}</h3><div><small>Orders</small><b>${N}</b></div><div><small>Spent</small><b>${money(total)}</b></div><div><small>Top day</small><b>${WDL[topW]}</b></div><div><small>Top hour</small><b>${hourLbl(pk)}</b></div><div><small>Top month</small><b>${MN[pm]}</b></div><div><small>Longest streak</small><b>${plural(best,'day')}</b></div><div style="grid-column:1/-1"><small>Top spots</small><ol>${top5.map(([s,c])=>`<li>${esc(s)} (${c})</li>`).join('')}</ol></div>`;
 }
 
