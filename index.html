@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WashU Grubhub Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a personal year-in-review anyone can make, loud and playful
+   IDEA a stack of story cards, like takeout tickets pulled off the line one at a time
+   PICTURE the first card is a ticket you drop your statement on; then each card draws the data: bowls, a receipt, a ring, bars, a calendar
+   COLOUR full-bleed flat fields: tomato, mustard, basil, plum, ink, with pink and cream accents
+   TYPE Archivo 900 for figures and titles, Archivo 400/600 for text
+   LAYOUT one card fills the screen; laptop: words left, picture right; phone: words over picture */
+:root{color-scheme:dark;--tomato:#e8452c;--mustard:#f2b705;--basil:#1f7a4d;--plum:#3b1d4a;--ink:#161212;--pink:#ff9fb2;--paper:#fff4e0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
+.deck{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.card{flex:0 0 100%;height:100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);align-items:center;padding:72px max(5vw,20px) 88px;overflow:hidden;position:relative}
+.card[hidden]{display:none}
+.words{display:flex;flex-direction:column;gap:14px}
+.kick{font-weight:600;font-size:clamp(17px,2vw,22px);margin:0;opacity:.92}
+.big{font-weight:900;font-size:clamp(60px,12vw,160px);line-height:.92;letter-spacing:-.04em;margin:0;white-space:nowrap}
+h1,h2{font-weight:900;font-size:clamp(34px,5.2vw,64px);line-height:1.02;letter-spacing:-.025em;margin:0;text-wrap:balance}
+p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
+.pic{height:min(62vh,520px);display:flex;align-items:center;justify-content:center}
+.fig{position:relative;width:100%;height:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.c1{background:var(--tomato)}.c2{background:var(--mustard);color:var(--ink)}.c3{background:var(--basil)}.c4{background:var(--plum)}.c5{background:var(--pink);color:var(--ink)}.c6{background:var(--ink)}.c7{background:var(--paper);color:var(--ink)}
+.ticket{background:var(--paper);color:var(--ink);width:min(100%,440px);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 18px 0 rgba(0,0,0,.2)}
+.drop{border:3px dashed rgba(0,0,0,.35);border-radius:12px;padding:26px 16px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center}
+.drop.over{border-color:var(--tomato);background:rgba(232,69,44,.08)}
+.drop:focus-within{outline:3px solid var(--tomato);outline-offset:2px}
+.drop strong{font-weight:900;font-size:22px}
+.drop span{font-size:14px;opacity:.75}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.ticket label{font-weight:600;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.ticket input[type=text]{font:16px Archivo,sans-serif;padding:11px 12px;border:2px solid rgba(0,0,0,.25);border-radius:10px;background:#fff;color:var(--ink)}
+.ticket input[type=text]:focus{outline:3px solid var(--tomato);outline-offset:1px}
+.chk{flex-direction:row!important;align-items:center;gap:10px!important}
+.chk input{width:20px;height:20px;accent-color:var(--tomato)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:46px;padding:0 18px;border-radius:23px;border:0;font:800 16px Archivo,sans-serif;cursor:pointer;background:var(--ink);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+.msg{font-size:14px;font-weight:600;min-height:1.5em;margin:0}
+.msg.err{color:#b3261e}
+.note{font-size:14px;opacity:.9}
+.bars{width:100%;display:flex;flex-direction:column;gap:12px}
+.row{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-weight:600}
+.row .t{height:34px;border-radius:6px;background:rgba(255,255,255,.18)}
+.row .f{display:block;height:100%;border-radius:6px}
+.row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:900;font-size:20px}
+.cols{width:100%;height:100%;display:grid;align-items:end;gap:6px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;font-size:13px;font-weight:600}
+.col i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:currentColor;opacity:.35}
+.col.hot i{opacity:1}
+.col em{font-style:normal;font-weight:900;font-size:16px}
+.receipt{background:var(--paper);color:var(--ink);width:min(100%,380px);padding:26px 26px 34px;font-weight:600;clip-path:polygon(0 0,100% 0,100% 100%,94% 97%,88% 100%,82% 97%,76% 100%,70% 97%,64% 100%,58% 97%,52% 100%,46% 97%,40% 100%,34% 97%,28% 100%,22% 97%,16% 100%,10% 97%,4% 100%,0 97%);box-shadow:0 18px 0 rgba(0,0,0,.18);transform:rotate(-2deg);max-height:100%;overflow:hidden}
+.receipt h3{margin:0 0 4px;font-weight:900;font-size:22px}
+.receipt .sm{font-size:13px;opacity:.7;margin-bottom:14px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed rgba(0,0,0,.25)}
+.line span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.line.tot{border:0;border-top:2px solid var(--ink);margin-top:8px;padding-top:10px;font-weight:900;font-size:20px}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;width:100%;max-height:100%}
+.cal i{border-radius:3px;background:rgba(255,255,255,.12)}
+.cal i.o1{background:var(--pink)}.cal i.o2{background:#fff}.cal i.x{background:transparent}.cal i.s{outline:2px solid var(--mustard);outline-offset:1px}
+.calwrap{width:100%;display:flex;flex-direction:column;gap:10px}
+.months{display:flex;justify-content:space-between;font-size:13px;font-weight:600;opacity:.8}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:600}
+.key span{display:inline-flex;gap:6px;align-items:center}.key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
+.tile{background:rgba(0,0,0,.22);border-radius:14px;padding:18px}
+.tile small{display:block;font-weight:600;font-size:14px;opacity:.85}
+.tile strong{display:block;font-weight:900;font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:6px 0 4px;white-space:nowrap}
+.tile span{font-size:14px}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;width:min(100%,460px);background:var(--ink);color:#fff;border-radius:18px;padding:26px}
+.sum h3{grid-column:1/-1;margin:0;font-weight:900;font-size:24px}
+.sum small{display:block;font-size:13px;opacity:.7;font-weight:600}
+.sum b{display:block;font-weight:900;font-size:20px;line-height:1.2}
+.sum ol{margin:4px 0 0;padding-left:1.2em;font-weight:600;font-size:15px}
+.prog{position:fixed;top:14px;left:max(5vw,20px);right:max(5vw,20px);display:flex;gap:5px;z-index:3}
+.prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}
+.prog i.on{background:#fff}
+.light .prog i{background:rgba(0,0,0,.2)}.light .prog i.on{background:var(--ink)}
+.nav{position:fixed;bottom:18px;right:max(5vw,20px);display:flex;gap:10px;z-index:3}
+.nav button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font:900 20px Archivo,sans-serif;cursor:pointer}
+.nav button:hover{background:rgba(0,0,0,.55)}
+.nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.nav button:disabled{opacity:.3;cursor:default}
+.count{position:fixed;bottom:30px;left:max(5vw,20px);font-weight:600;font-size:14px;z-index:3;opacity:.85}
+.light .count{color:var(--ink)}
+.card.on .anim{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card.on .anim{animation:none}}
+@media(max-width:760px){.card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:start;gap:18px;padding:52px 20px 84px;overflow-y:auto}.pic{height:auto;min-height:240px}.fig{height:300px}.big{font-size:clamp(54px,18vw,110px)}.row{grid-template-columns:minmax(6.5em,8em) minmax(0,1fr) 2.6em}.cols{height:220px}.pair{gap:10px}.tile{padding:14px}.ticket{padding:20px}}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<main class="deck" id="deck">
+  <section class="card c1" id="start">
+    <div class="words">
+      <p class="kick">Campus Eats Recap</p>
+      <h1>Your year of campus dining, card by card</h1>
+      <p>Drop in your Bear Bucks statement as a CSV. You get a recap of every Grubhub campus order on it: your top spots, your go-to hour, your busiest month and your longest streak.</p>
+      <p class="note">Your file never leaves this page. It's read in your browser and isn't uploaded or saved anywhere.</p>
+    </div>
+    <div class="pic">
+      <form class="ticket" id="form">
+        <label class="drop" id="drop" for="file">
+          <strong>Drop your CSV here</strong>
+          <span>or click to choose a file</span>
+          <input type="file" id="file" accept=".csv,text/csv">
+        </label>
+        <label for="name">Your first name, for the cards (optional)
+          <input type="text" id="name" autocomplete="given-name" placeholder="Alex">
+        </label>
+        <label class="chk" for="off"><input type="checkbox" id="off">Also count off-campus Grubhub orders</label>
+        <div class="btns"><button type="button" class="btn alt" id="sample">Try a sample statement</button></div>
+        <p class="msg" id="msg" role="status"></p>
+        <p class="note">The file needs Date, Description and Amount columns. Campus orders are the charges whose description reads like "Ibby's Express_DUC_Online_Grubhub".</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="card c1" hidden>
+    <div class="words anim"><p class="kick" id="s1k"></p><p class="big" id="s1n"></p><h2>Grubhub orders picked up on campus</h2><p id="s1p"></p></div>
+    <div class="pic anim"><div class="fig"><svg id="bowls" aria-label="One bowl for every order"></svg></div></div>
+  </section>
+  <section class="card c2" hidden>
+    <div class="words anim"><p class="kick">All in, you spent</p><p class="big" id="s2n"></p><p id="s2p"></p></div>
+    <div class="pic anim"><div class="receipt" id="receipt"></div></div>
+  </section>
+  <section class="card c3" hidden>
+    <div class="words anim"><p class="kick">Your number one spot</p><h2 id="s3h"></h2><p id="s3p"></p></div>
+    <div class="pic anim"><div class="fig"><svg id="ring" aria-label="Share of orders from the top spot"></svg></div></div>
+  </section>
+  <section class="card c4" hidden>
+    <div class="words anim"><p class="kick">Your top spots</p><h2>The rotation</h2><p id="s4p"></p></div>
+    <div class="pic anim"><div class="bars" id="top"></div></div>
+  </section>
+  <section class="card c5" hidden>
+    <div class="words anim"><p class="kick">When you order</p><h2 id="s5h"></h2><p id="s5p"></p></div>
+    <div class="pic anim"><div class="cols" id="hours"></div></div>
+  </section>
+  <section class="card c1" hidden>
+    <div class="words anim"><p class="kick">Your busiest day</p><h2 id="s6h"></h2><p id="s6p"></p></div>
+    <div class="pic anim"><div class="cols" id="days" style="grid-template-columns:repeat(7,minmax(0,1fr))"></div></div>
+  </section>
+  <section class="card c6" hidden>
+    <div class="words anim"><p class="kick">Your peak month</p><h2 id="s7h"></h2><p id="s7p"></p></div>
+    <div class="pic anim"><div class="calwrap"><div class="months" id="mlab"></div><div class="cal" id="cal"></div>
+      <div class="key"><span><i style="background:var(--pink)"></i>1 order</span><span><i style="background:#fff"></i>2 or more</span><span><i style="outline:2px solid var(--mustard)"></i>Longest streak</span></div></div></div>
+  </section>
+  <section class="card c3" hidden>
+    <div class="words anim"><p class="kick">The extremes</p><h2>Early bird, night owl</h2><p>The edges of your eating schedule, and your orders at both ends of the price range.</p></div>
+    <div class="pic anim"><div class="pair" id="ext"></div></div>
+  </section>
+  <section class="card c7" hidden>
+    <div class="words anim"><p class="kick">That's a wrap</p><h2>Your campus eats card</h2><p id="s9p"></p><div class="btns"><button type="button" class="btn" id="again">Start over with another file</button></div></div>
+    <div class="pic anim"><div class="sum" id="sum"></div></div>
+  </section>
+</main>
+<div class="count" id="count"></div>
+<div class="nav"><button id="prev" aria-label="Previous card">&larr;</button><button id="next" aria-label="Next card">&rarr;</button></div>
+
+<script>
+{
+const SAMPLE=`Date,Description,Amount,Balance\n2026-11-25 20:06:00,Subway_Mallinckrodt Center_Online_GrubHub,-8.99,\n2026-11-19 08:09:00,Subway_Mallinckrodt Center_Online_GrubHub,-15.29,\n2026-11-17 12:29:00,Subway_Mallinckrodt Center_Online_GrubHub,-15.29,\n2026-11-16 12:50:00,BD Servery_Bear's Den_Online_GrubHub,-11.49,\n2026-11-12 12:51:00,BD Servery_Bear's Den_Online_GrubHub,-9.99,\n2026-11-10 11:21:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-14.50,\n2026-11-09 12:23:00,Parkside_Schnuck Pavilion_Online_Beast BBQ,-10.99,\n2026-11-06 11:30:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-15.25,\n2026-10-30 17:21:00,Whispers Cafe_Olin Library_Online_GrubHub,-7.99,\n2026-10-21 11:30:00,Cafe Bergson_DUC_Online_GrubHub,-6.29,\n2026-10-15 12:09:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-15.25,\n2026-10-10 11:28:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-14.50,\n2026-10-09 13:40:00,Ibby's Express_DUC_Online_Grubhub,-13.99,\n2026-10-08 20:51:00,BD Servery_Bear's Den_Online_GrubHub,-11.49,\n2026-10-05 17:23:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-15.25,\n2026-10-02 12:30:00,DUC Dining_Qdoba,-10.85,\n2026-10-02 11:00:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-16.25,\n2026-09-30 12:43:00,Ibby's Express_DUC_Online_Grubhub,-13.99,\n2026-09-28 11:56:00,Ibby's Express_DUC_Online_Grubhub,-12.99,\n2026-09-25 11:25:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-16.25,\n2026-09-22 20:22:00,Ibby's Express_DUC_Online_Grubhub,-12.99,\n2026-09-21 20:36:00,Cafe Bergson_DUC_Online_GrubHub,-7.08,\n2026-09-18 13:04:00,Ibby's Express_DUC_Online_Grubhub,-12.99,\n2026-09-17 12:21:00,Whispers Cafe_Olin Library_Online_GrubHub,-7.99,\n2026-09-15 11:59:00,Cafe Bergson_DUC_Online_GrubHub,-7.08,\n2026-09-12 19:05:00,Grubhub_Off Campus_Online,-18.40,\n2026-09-10 11:05:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-15.25,\n2026-09-07 11:31:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-16.25,\n2026-09-02 18:19:00,Whispers Cafe_Olin Library_Online_GrubHub,-7.99,\n2026-08-31 08:14:00,Whispers Cafe_Olin Library_Online_GrubHub,-3.25,\n2026-08-28 18:07:00,Ibby's Express_DUC_Online_Grubhub,-12.99,\n2026-08-27 12:04:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-14.50,\n2026-08-24 20:03:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-13.95,\n2026-08-20 09:00:00,A11b22c33d44e55,400.00,`;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+n.toFixed(2);
+const fmtD=dt=>dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const fmtT=t=>{let[h,m]=t.split(':').map(Number);const ap=h<12?'am':'pm';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
+const hourLbl=h=>(h%12||12)+(h<12?' am':' pm');
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const palette=['#ffd166','#fff4e0','#ff9fb2','#7fd1a8','#9ad0ff','#c9a7ff','#ffffff'];
+
+/* CSV parsing */
+function parseCSV(text){const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f!==''||row.length){row.push(f);rows.push(row)}
+ return rows.filter(r=>r.some(x=>x.trim()!==''))}
+function parseDate(s){s=s.trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::\d{2})?)?/);
+ if(m)return new Date(+m[1],+m[2]-1,+m[3],+(m[4]||12),+(m[5]||0));
+ m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?)?/);
+ if(m){let y=+m[3];if(y<100)y+=2000;let h=+(m[4]||12);if(m[6]){h=h%12+(/p/i.test(m[6])?12:0)}return new Date(y,+m[1]-1,+m[2],h,+(m[5]||0))}
+ const d=new Date(s);return isNaN(d)?null:d}
+const money2=s=>{s=String(s).replace(/[$,\s]/g,'');let neg=false;if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}const n=parseFloat(s);return isNaN(n)?null:(neg?-n:n)};
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+
+function extract(text,withOff){
+ const rows=parseCSV(text.replace(/^﻿/,''));if(rows.length<2)throw new Error('That file looks empty.');
+ const head=rows[0].map(h=>h.trim().toLowerCase());
+ const iD=head.findIndex(h=>h.includes('date')),iS=head.findIndex(h=>h.includes('desc')),iA=head.findIndex(h=>h.includes('amount'));
+ if(iD<0||iS<0||iA<0)throw new Error('Couldn\'t find Date, Description and Amount columns in that file.');
+ const tx=[];rows.slice(1).forEach(r=>{const dt=parseDate(r[iD]||''),amt=money2(r[iA]||''),desc=(r[iS]||'').trim();if(dt&&amt!==null&&desc)tx.push({dt,amt,desc})});
+ const isCampus=d=>/_online_/i.test(d)&&!/off campus/i.test(d);
+ const isOff=d=>/off campus/i.test(d)&&/grubhub/i.test(d);
+ const keep=tx.filter(t=>isCampus(t.desc)||(withOff&&isOff(t.desc)));
+ keep.sort((a,b)=>a.dt-b.dt);
+ /* a positive amount is a refund: cancel it against the matching charge */
+ const charges=[];let refunds=0;
+ keep.forEach(t=>{if(t.amt<0)charges.push(t);else if(t.amt>0){for(let i=charges.length-1;i>=0;i--){const c=charges[i];if(c.desc===t.desc&&Math.abs(c.amt+t.amt)<.005){charges.splice(i,1);refunds++;break}}}});
+ return {orders:charges.map(t=>{const [spot,loc,bld]=describe(t.desc);const dt=t.dt;return {dt,d:dkey(dt),t:pad(dt.getHours())+':'+pad(dt.getMinutes()),spot,loc,bld,amt:-t.amt,h:dt.getHours(),wd:dt.getDay(),m:dt.getMonth(),y:dt.getFullYear()}}),refunds,total:tx.length};
+}
+function describe(desc){
+ if(/off campus/i.test(desc))return ['Off-campus Grubhub','Off campus','Off campus'];
+ const [left,right='']=desc.split(/_online_/i);const parts=left.split('_').map(s=>s.trim()).filter(Boolean);
+ let loc=(parts[0]||left).replace(/^zz/i,'').trim(),bld=parts[1]||loc;
+ const station=right.trim(),isGH=/^grub\s*hub$/i.test(station)||!station;
+ return [isGH?loc:station,loc,bld]}
+
+/* rendering */
+const tally=(O,f,v=()=>1)=>{const m=new Map;O.forEach(o=>m.set(f(o),(m.get(f(o))||0)+v(o)));return [...m].sort((a,b)=>b[1]-a[1])};
+let observers=[];
+function render(O,name,refunds){
+ observers.forEach(o=>o.disconnect());observers=[];
+ const N=O.length,total=O.reduce((s,o)=>s+o.amt,0),who=name?name+', y':'Y';
+ const spots=tally(O,o=>o.spot),spend=new Map(tally(O,o=>o.spot,o=>o.amt));
+ const colorOf=new Map(spots.map(([s],i)=>[s,palette[i%palette.length]]));
+ const first=O[0].dt,last=O[N-1].dt,days=[...new Set(O.map(o=>o.d))];
+ const yrs=[...new Set(O.map(o=>o.y))],yrTxt=yrs.length>1?yrs[0]+' to '+yrs[yrs.length-1]:String(yrs[0]);
+ const span=`${fmtD(first)} to ${fmtD(last)}${yrs.length>1?'':', '+yrs[0]}`;
+
+ $('s1k').textContent=`${who}our ${yrTxt} in campus food`;
+ $('s1n').textContent=N;
+ $('s1p').textContent=`From ${fmtD(first)} to ${fmtD(last)}, you ordered from ${plural(spots.length,'spot')} on ${plural(days.length,'different day')}. Every bowl here is one order.`+(refunds?` (${plural(refunds,'refunded order')} left out.)`:'');
+ const bowls=$('bowls');
+ const drawBowls=()=>{const W=bowls.clientWidth,H=bowls.clientHeight;if(!W||!H)return;let cols=Math.max(4,Math.round(Math.sqrt(N*W/H)));const rows=Math.ceil(N/cols),cw=W/cols,ch=H/rows,r=Math.min(cw,ch)*.36;
+  bowls.innerHTML=O.map((o,i)=>{const x=(i%cols+.5)*cw,y=(Math.floor(i/cols)+.5)*ch,c=colorOf.get(o.spot);
+  return `<g transform="translate(${x},${y})"><ellipse cx="0" cy="${r*.62}" rx="${r*.9}" ry="${r*.18}" fill="rgba(0,0,0,.18)"/><path d="M${-r} ${-r*.15} A${r} ${r*.95} 0 0 0 ${r} ${-r*.15} Z" fill="${c}"/><ellipse cx="0" cy="${-r*.15}" rx="${r}" ry="${r*.26}" fill="${c}"/><ellipse cx="0" cy="${-r*.15}" rx="${r*.82}" ry="${r*.17}" fill="rgba(0,0,0,.14)"/></g>`}).join('')};
+ const ob1=new ResizeObserver(drawBowls);ob1.observe(bowls);observers.push(ob1);
+
+ const amts=tally(O,o=>o.amt.toFixed(2));
+ $('s2n').textContent=money(total);
+ $('s2p').textContent=`That's about ${money(total/N)} an order. Your most common total was $${amts[0][0]}, ${amts[0][1]===1?'once':plural(amts[0][1],'time')}.`;
+ const shown=spots.slice(0,8),rest=spots.slice(8);
+ $('receipt').innerHTML=`<h3>Campus Eats</h3><div class="sm">${esc(span)} · ${plural(N,'order')}</div>`+
+  shown.map(([s,c])=>`<div class="line"><span>${c}× ${esc(s)}</span><span>${money(spend.get(s))}</span></div>`).join('')+
+  (rest.length?`<div class="line"><span>${plural(rest.length,'other spot')}</span><span>${money(rest.reduce((t,[s])=>t+spend.get(s),0))}</span></div>`:'')+
+  `<div class="line tot"><span>Total</span><span>${money(total)}</span></div>`;
+
+ const [topS,topC]=spots[0],topO=O.filter(o=>o.spot===topS),topLoc=tally(topO,o=>o.loc+'|'+o.bld)[0][0].split('|');
+ $('s3h').textContent=topS;
+ $('s3p').textContent=`${plural(topC,'order')} and ${money(spend.get(topS))}. That's ${Math.round(topC/N*100)}% of everything you ordered`+(topLoc[0]!==topS?`, mostly at ${topLoc[0]} in ${topLoc[1]}.`:topLoc[1]!==topS?`, picked up in ${topLoc[1]}.`:'.');
+ const ring=$('ring');
+ const drawRing=()=>{const W=ring.clientWidth,H=ring.clientHeight;if(!W||!H)return;const cx=W/2,cy=H/2,R=Math.min(W,H)*.42,sw=R*.32,C=2*Math.PI*(R-sw/2),f=topC/N;
+  ring.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="${sw}"/><circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" stroke="#ffd166" stroke-width="${sw}" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${cx} ${cy})"/><text x="${cx}" y="${cy+R*.12}" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="900" font-size="${R*.42}">${topC}/${N}</text><text x="${cx}" y="${cy+R*.36}" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="600" font-size="${Math.max(14,R*.11)}">orders</text>`};
+ const ob2=new ResizeObserver(drawRing);ob2.observe(ring);observers.push(ob2);
+
+ const top5=spots.slice(0,5);
+ $('top').innerHTML=top5.map(([s,c],i)=>`<div class="row"><span>${i+1}. ${esc(s)}</span><span class="t"><span class="f" style="width:${c/top5[0][1]*100}%;background:${palette[i]}"></span></span><b>${c}</b></div>`).join('');
+ $('s4p').textContent=spots.length>1?`After ${topS}, ${spots[1][0]} came next with ${plural(spots[1][1],'order')}.`+(spots.length>5?` ${plural(spots.length-5,'more spot')} didn't make the top five.`:''):`One spot, all year. That's loyalty.`;
+
+ const byH=new Array(24).fill(0);O.forEach(o=>byH[o.h]++);const mh=Math.max(...byH),pk=byH.indexOf(mh);
+ let lo=Math.min(...O.map(o=>o.h)),hi=Math.max(...O.map(o=>o.h));if(hi-lo<5){lo=Math.max(0,lo-2);hi=Math.min(23,hi+2)}
+ let bs=0,bw=0;for(let h=0;h<23;h++){const s=byH[h]+byH[h+1];if(s>bs){bs=s;bw=h}}
+ $('s5h').textContent=`${plural(bs,'order')} landed between ${hourLbl(bw)} and ${hourLbl((bw+2)%24)}`;
+ $('s5p').textContent=`That's ${Math.round(bs/N*100)}% of your orders. ${hourLbl(pk)} was your single busiest hour, with ${plural(mh,'order')}.`;
+ const hs=[];for(let h=lo;h<=hi;h++)hs.push(h);
+ const hoursEl=$('hours');hoursEl.style.gridTemplateColumns=`repeat(${hs.length},minmax(0,1fr))`;
+ const thin=hs.length>12;
+ hoursEl.innerHTML=hs.map((h,i)=>`<div class="col${byH[h]===mh?' hot':''}"><em>${byH[h]||''}</em><i style="height:${byH[h]/mh*78}%"></i><span>${thin&&i%2?'':(h%12||12)+(h<12?'a':'p')}</span></div>`).join('');
+
+ const byW=new Array(7).fill(0);O.forEach(o=>byW[o.wd]++);const mw=Math.max(...byW),topW=byW.indexOf(mw),wk=byW[5]+byW[6]+byW[0];
+ $('s6h').textContent=WDL[topW]+'s';
+ const zero=[0,1,2,3,4,5,6].filter(w=>!byW[w]).map(w=>WDL[w]);
+ $('s6p').textContent=`${plural(mw,'order')} came on a ${WDL[topW]}. ${wk/N<.3?`Weekdays did the heavy lifting: only ${wk} on Fridays and weekends.`:`Fridays and weekends added ${wk} more.`}`+(zero.length===1?` None on a ${zero[0]}.`:'');
+ $('days').innerHTML=[1,2,3,4,5,6,0].map(w=>`<div class="col${w===topW?' hot':''}"><em>${byW[w]}</em><i style="height:${byW[w]/mw*78}%"></i><span>${WD[w]}</span></div>`).join('');
+
+ const byM=tally(O,o=>o.y*12+o.m),[pmk,pc]=byM[0],pm=pmk%12;const pSpend=O.filter(o=>o.y*12+o.m===pmk).reduce((s,o)=>s+o.amt,0);
+ const perDay=new Map;O.forEach(o=>perDay.set(o.d,(perDay.get(o.d)||0)+1));
+ const start=new Date(first.getFullYear(),first.getMonth(),first.getDate()-first.getDay(),12),end=new Date(last.getFullYear(),last.getMonth(),last.getDate()+(6-last.getDay()),12);
+ const ds=[];for(let x=new Date(start);x<=end;x.setDate(x.getDate()+1))ds.push(dkey(x));
+ let st=0,best=0,bestEnd=null;ds.forEach(k=>{if(perDay.has(k)){st++;if(st>best){best=st;bestEnd=k}}else st=0});
+ const ei=ds.indexOf(bestEnd),streak=new Set(ds.slice(ei-best+1,ei+1)),toDate=k=>new Date(k+'T12:00');
+ $('s7h').textContent=`${MN[pm]}: ${plural(pc,'order')}`;
+ $('s7p').textContent=`${money(pSpend)} in one month, about ${Math.round(pSpend/total*100)}% of your total. `+(best>1?`Your longest streak was ${best} days in a row, ${fmtD(toDate(ds[ei-best+1]))} to ${fmtD(toDate(bestEnd))}.`:`You never ordered two days in a row.`);
+ const weeks=ds.length/7;const cal=$('cal');cal.style.aspectRatio=`${weeks}/${7.6}`;cal.style.maxWidth=weeks<14?weeks*44+'px':'';
+ const fd=dkey(first),ld=dkey(last);
+ cal.innerHTML=ds.map(k=>{const c=perDay.get(k)||0;const out=k<fd||k>ld;return `<i class="${out?'x':c>1?'o2':c?'o1':''}${best>1&&streak.has(k)?' s':''}" title="${k}${c?': '+plural(c,'order'):''}"></i>`}).join('');
+ const ml=[];let lm=-1;ds.forEach((k,i)=>{const d=toDate(k);if(i%7===0&&d.getMonth()!==lm){lm=d.getMonth();ml.push(MN[lm].slice(0,3))}});
+ $('mlab').innerHTML=(ml.length>8?ml.filter((_,i)=>i%2===0):ml).map(m=>`<span>${m}</span>`).join('');
+
+ const byT=[...O].sort((a,b)=>a.t.localeCompare(b.t)),early=byT[0],late=byT[N-1];
+ const byA=[...O].sort((a,b)=>a.amt-b.amt),cheap=byA[0],big=byA[N-1];
+ const times=v=>{const n=O.filter(o=>Math.abs(o.amt-v)<.005).length;return n>1?(n===2?', twice':`, ${n} times`):`, ${fmtD(O.find(o=>Math.abs(o.amt-v)<.005).dt)}`};
+ const tiles=[['Earliest order',fmtT(early.t),`${early.spot}, ${fmtD(early.dt)}`],['Latest order',fmtT(late.t),`${late.spot}, ${fmtD(late.dt)}`],['Biggest order',money(big.amt),big.spot+times(big.amt)],['Smallest order',money(cheap.amt),cheap.spot+times(cheap.amt)]];
+ $('ext').innerHTML=tiles.map(([a,b,c])=>`<div class="tile"><small>${esc(a)}</small><strong>${esc(b)}</strong><span>${esc(c)}</span></div>`).join('');
+
+ const blds=tally(O,o=>o.bld);
+ $('s9p').textContent=`${blds[0][0]} was your home base with ${plural(blds[0][1],'pickup')}`+(blds[1]?`, then ${blds[1][0]} with ${blds[1][1]}.`:'.')+` Based on ${span}.`;
+ $('sum').innerHTML=`<h3>${esc(name?name+"'s":'My')} campus eats ${esc(yrTxt)}</h3><div><small>Orders</small><b>${N}</b></div><div><small>Spent</small><b>${money(total)}</b></div><div><small>Top day</small><b>${WDL[topW]}</b></div><div><small>Top hour</small><b>${hourLbl(pk)}</b></div><div><small>Top month</small><b>${MN[pm]}</b></div><div><small>Longest streak</small><b>${plural(best,'day')}</b></div><div style="grid-column:1/-1"><small>Top spots</small><ol>${top5.map(([s,c])=>`<li>${esc(s)} (${c})</li>`).join('')}</ol></div>`;
+}
+
+/* deck */
+const deck=$('deck'),all=[...deck.children],prog=$('prog');
+let cards=[all[0]],cur=-1,io=null;
+const set=i=>{if(i===cur)return;cur=i;cards.forEach((c,j)=>c.classList.toggle('on',j===i));[...prog.children].forEach((b,j)=>b.classList.toggle('on',j<=i));
+ document.body.classList.toggle('light',cards[i].matches('.c2,.c5,.c7'));
+ const one=cards.length===1;$('count').textContent=one?'':`${i+1} of ${cards.length}`;prog.style.display=one?'none':'';document.querySelector('.nav').style.display=one?'none':'';
+ $('prev').disabled=i===0;$('next').disabled=i===cards.length-1};
+const go=i=>{i=Math.max(0,Math.min(cards.length-1,i));cards[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',inline:'start',block:'nearest'})};
+const setup=show=>{all.slice(1).forEach(c=>c.hidden=!show);cards=show?all:[all[0]];prog.innerHTML=cards.map(()=>'<i></i>').join('');
+ if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)set(cards.indexOf(e.target))}),{root:deck,threshold:[.6]});
+ cards.forEach(c=>io.observe(c));cur=-1;set(0)};
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+
+const msg=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
+let lastText=null,lastLabel='';
+const run=(text,label)=>{lastText=text;lastLabel=label;
+ try{const {orders,refunds}=extract(text,$('off').checked);
+  if(!orders.length){msg(`No campus Grubhub orders found in ${label}. Check that it's a Bear Bucks statement with descriptions like "Cafe_Building_Online_Grubhub".`,true);return}
+  render(orders,$('name').value.trim(),refunds);msg(`Found ${plural(orders.length,'order')} in ${label}.`);
+  setup(true);requestAnimationFrame(()=>go(1));
+ }catch(err){msg(err.message||'Couldn\'t read that file.',true)}};
+const readFile=f=>{if(!f)return;if(f.size>5e6){msg('That file is too big for a statement.',true);return}
+ const r=new FileReader();r.onload=()=>run(String(r.result),f.name);r.onerror=()=>msg('Couldn\'t read that file.',true);r.readAsText(f)};
+$('file').addEventListener('change',e=>readFile(e.target.files[0]));
+const drop=$('drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>readFile(e.dataTransfer.files[0]));
+$('sample').addEventListener('click',()=>{if(!$('name').value.trim())$('name').value='Sam';run(SAMPLE,'the sample statement')});
+$('off').addEventListener('change',()=>{if(lastText)run(lastText,lastLabel)});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('again').addEventListener('click',()=>{$('file').value='';msg('');setup(false);go(0)});
+setup(false);
+}
+</script>
+</body>
+</html>
