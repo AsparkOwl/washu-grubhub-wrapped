@@ -456,15 +456,13 @@ async function cardImage(){
   x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.roundRect(tx,ty,tw,th,28);x.fill();
   x.fillStyle='#fff';x.globalAlpha=.85;x.font=F(600,32);x.fillText(k,tx+34,ty+60);x.globalAlpha=1;fit(v,900,62,tw-68);x.fillText(v,tx+34,ty+132)});
  /* top spots with bars */
- let y=1240;x.font=F(800,44);x.fillStyle='#fff';x.fillText('Top spots',pad,y);y+=40;
+ let y=1300;x.font=F(800,44);x.fillStyle='#fff';x.fillText('Top spots',pad,y);y+=40;
  const cols=['#ffc233','#ff9f6b','#ff8fab','#5fd19b','#7cc4ff'],mx=S.top5[0][1];
  S.top5.forEach(([n,cnt],i)=>{const ry=y+i*82;x.fillStyle='rgba(255,255,255,.72)';x.beginPath();x.roundRect(pad,ry,W-pad*2,64,16);x.fill();
   const bw=Math.max(64,(W-pad*2)*cnt/mx);x.fillStyle=cols[i];x.beginPath();x.roundRect(pad,ry,bw,64,16);x.fill();
   x.fillStyle='#161212';const label=`${i+1}. ${n}`;fit(label,800,34,W-pad*2-160);
   x.fillText(label,pad+24,ry+44);
   x.fillStyle='#161212';x.font=F(900,36);x.textAlign='right';x.fillText(String(cnt),W-pad-22,ry+45);x.textAlign='left'});
- x.fillStyle='#fff';x.globalAlpha=.9;x.font=F(600,32);x.fillText('Make yours:',pad,1790);x.globalAlpha=1;
- fit(SITE.replace(/^https?:\/\//,'').replace(/\/$/,''),800,34,W-pad*2);x.fillText(SITE.replace(/^https?:\/\//,'').replace(/\/$/,''),pad,1838);
  return new Promise(r=>c.toBlob(r,'image/png'))}
 const fileName=()=>`washu-dining-recap-${(SUM.name||'my').toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${SUM.yrTxt.replace(/\s+/g,'')}.png`;
 const busy=(b,on)=>{$(b).disabled=on};
