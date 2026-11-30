@@ -250,7 +250,7 @@ h1,h2,.big{perspective:700px}
     <div class="pic anim"><div class="bars" id="top"></div></div>
   </section>
   <section class="card c5" hidden>
-    <div class="words anim"><p class="kick">When you order</p><h2 id="s5h"></h2><p id="s5p"></p></div>
+    <div class="words anim"><p class="kick">When you eat</p><h2 id="s5h"></h2><p id="s5p"></p></div>
     <div class="pic anim"><div class="cols" id="hours"></div></div>
   </section>
   <section class="card c1" hidden>
@@ -260,10 +260,10 @@ h1,h2,.big{perspective:700px}
   <section class="card c6" hidden>
     <div class="words anim"><p class="kick">Your peak month</p><h2 id="s7h"></h2><p id="s7p"></p></div>
     <div class="pic anim"><div class="calwrap"><div class="months" id="mlab"></div><div class="cal" id="cal"></div>
-      <div class="key"><span><i style="background:var(--pink)"></i>1 order</span><span><i style="background:#fff"></i>2 or more</span><span><i style="outline:2px solid var(--mustard)"></i>Longest streak</span></div></div></div>
+      <div class="key"><span><i style="background:var(--pink)"></i>1 purchase</span><span><i style="background:#fff"></i>2 or more</span><span><i style="outline:2px solid var(--mustard)"></i>Longest streak</span></div></div></div>
   </section>
   <section class="card c3" hidden>
-    <div class="words anim"><p class="kick">The extremes</p><h2>Early bird, night owl</h2><p>The edges of your eating schedule, and your orders at both ends of the price range.</p></div>
+    <div class="words anim"><p class="kick">The extremes</p><h2>Early bird, night owl</h2><p>The edges of your eating schedule, and your purchases at both ends of the price range.</p></div>
     <div class="pic anim"><div class="pair" id="ext"></div></div>
   </section>
   <section class="card c7" hidden>
@@ -282,7 +282,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const money=n=>'$'+n.toFixed(2);
 const fmtD=dt=>dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const fmtT=t=>{let[h,m]=t.split(':').map(Number);const ap=h<12?'am':'pm';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
-const hourLbl=h=>(h%12||12)+(h<12?' am':' pm');
+const hourLbl=h=>h===12?'noon':h===0?'midnight':(h%12||12)+(h<12?' am':' pm');
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -407,12 +407,13 @@ function render(O,name,refunds){
  const first=O[0].dt,last=O[N-1].dt,days=[...new Set(O.map(o=>o.d))];
  const yrs=[...new Set(O.map(o=>o.y))],yrTxt=yrs.length>1?yrs[0]+' to '+yrs[yrs.length-1]:String(yrs[0]);
  const span=`${fmtD(first)} to ${fmtD(last)}${yrs.length>1?'':', '+yrs[0]}`;
+ const ghN=O.filter(o=>o.gh).length,U=ghN===N?'order':'purchase';
+ const andList=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 
  $('s1k').textContent=`${who}our ${yrTxt} in campus food`;
  $('s1n').textContent=N;$('s1n').dataset.count=N;$('s1n').dataset.fmt='int';
- const ghN=O.filter(o=>o.gh).length;
  $('s1h').textContent=ghN===N?'Grubhub orders picked up on campus':ghN===0?'purchases at campus dining spots':'campus dining orders and purchases';
- $('s1p').textContent=`From ${fmtD(first)} to ${fmtD(last)}, you bought food from ${plural(spots.length,'spot')} on ${plural(days.length,'different day')}.`+(ghN&&ghN<N?` ${ghN} were Grubhub orders and ${N-ghN} were in person.`:'')+` Every picture here is one purchase.`+(refunds?` (${plural(refunds,'refunded order')} left out.)`:'');
+ $('s1p').textContent=`From ${fmtD(first)} to ${fmtD(last)}, you bought food from ${plural(spots.length,'spot')} on ${plural(days.length,'different day')}.`+(ghN&&ghN<N?` ${ghN} were Grubhub orders and ${N-ghN} were in person.`:'')+` Every picture here is one purchase.`+(refunds?` (${plural(refunds,'refunded '+U)} left out.)`:'');
  const bowls=$('bowls');
  const drawBowls=()=>{const W=bowls.clientWidth,H=bowls.clientHeight;if(!W||!H)return;let cols=Math.max(4,Math.round(Math.sqrt(N*W/H)));const rows=Math.ceil(N/cols),cw=W/cols,ch=H/rows,k=Math.min(cw,ch)*.0088;
   const seen={};bowls.innerHTML=O.map((o,i)=>{const nth=seen[o.spot]=(seen[o.spot]||0)+1;const x=(i%cols+.5)*cw,y=(Math.floor(i/cols)+.5)*ch,c=colorOf.get(o.spot);
@@ -421,44 +422,48 @@ function render(O,name,refunds){
 
  const amts=tally(O,o=>o.amt.toFixed(2));
  $('s2n').textContent=money(total);$('s2n').dataset.count=total;$('s2n').dataset.fmt='money';
- $('s2p').textContent=`That's about ${money(total/N)} an order. Your most common total was $${amts[0][0]}, ${amts[0][1]===1?'once':plural(amts[0][1],'time')}.`;
+ const tiedAmt=amts.filter(a=>a[1]===amts[0][1]);
+ $('s2p').textContent=`That's about ${money(total/N)} a ${U}. `+(amts[0][1]===1?`Every total was different.`:tiedAmt.length===1?`Your most common total was $${amts[0][0]}, ${plural(amts[0][1],'time')}.`:tiedAmt.length<=3?`Your most common totals were ${andList(tiedAmt.map(a=>'$'+a[0]))}, ${amts[0][1]} times each.`:`${tiedAmt.length} different totals tied as your most common, ${amts[0][1]} times each.`);
  const shown=spots.slice(0,7),rest=spots.slice(7);
- $('receipt').innerHTML=`<h3>WashU Dining Recap</h3><div class="sm">${esc(span)} · ${plural(N,'order')}</div>`+
+ $('receipt').innerHTML=`<h3>WashU Dining Recap</h3><div class="sm">${esc(span)} · ${plural(N,U)}</div>`+
   shown.map(([s,c],i)=>`<div class="line" style="--i:${i}"><span>${c}× ${esc(s)}</span><span>${money(spend.get(s))}</span></div>`).join('')+
   (rest.length?`<div class="line"><span>${plural(rest.length,'other spot')}</span><span>${money(rest.reduce((t,[s])=>t+spend.get(s),0))}</span></div>`:'')+
   `<div class="line tot" style="--i:${shown.length+1}"><span>Total</span><span>${money(total)}</span></div>`;
 
- const [topS,topC]=spots[0];
- $('s3h').textContent=topS;
- $('s3p').textContent=`${plural(topC,'order')} and ${money(spend.get(topS))}. That's ${Math.round(topC/N*100)}% of everything you ordered.`;
+ const [topS,topC]=spots[0],topTied=spots.filter(([,c])=>c===topC).map(([n])=>n);
+ $('s3h').textContent=topTied.length>1&&topTied.length<=3?andList(topTied):topS;
+ $('s3p').textContent=topTied.length>1?`A ${topTied.length}-way tie, with ${plural(topC,U)} each.${topTied.length>3?` ${andList(topTied.slice(1))} tied with it.`:''} Together that's ${Math.round(topC*topTied.length/N*100)}% of everything you bought.`:`${plural(topC,U)} and ${money(spend.get(topS))}. That's ${Math.round(topC/N*100)}% of everything you bought.`;
  const ring=$('ring');
  const topLogo=logoFor(topS),stk=$('topLogo');stk.hidden=!topLogo;stk.style.background=logoBg(topS);if(topLogo){stk.querySelector('img').src=topLogo;stk.querySelector('img').alt=topS+' logo'}
  const drawRing=()=>{const W=ring.clientWidth,H=ring.clientHeight;if(!W||!H)return;const lg=!!topLogo,R=Math.min(W,lg?H-56:H)*.42*(lg?1.08:1),cx=W/2,cy=lg?R+H*.04:H/2,sw=R*.32,C=2*Math.PI*(R-sw/2),f=topC/N;
   const arcs=`<circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="${sw}"/><circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" class="arc" style="--len:${C*f}" stroke="#ffd166" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${cx} ${cy})"/>`;
   if(lg){const d=(R-sw)*2*.94;Object.assign(stk.style,{width:d+'px',height:d+'px',left:(cx-d/2)+'px',top:(cy-d/2)+'px'});
-   ring.innerHTML=arcs+`<text x="${cx}" y="${cy+R+40}" text-anchor="middle" fill="#fff" font-family="Archivo, system-ui, sans-serif" font-weight="900" font-size="26">${topC} of ${N} orders</text>`}
-  else ring.innerHTML=arcs+`<text x="${cx}" y="${cy+R*.12}" text-anchor="middle" fill="#fff" font-family="Archivo, system-ui, sans-serif" font-weight="900" font-size="${R*.42}">${topC}/${N}</text><text x="${cx}" y="${cy+R*.36}" text-anchor="middle" fill="#fff" font-family="Archivo, system-ui, sans-serif" font-weight="600" font-size="${Math.max(14,R*.11)}">orders</text>`};
+   ring.innerHTML=arcs+`<text x="${cx}" y="${cy+R+40}" text-anchor="middle" fill="#fff" font-family="Archivo, system-ui, sans-serif" font-weight="900" font-size="26">${topC} of ${plural(N,U)}</text>`}
+  else ring.innerHTML=arcs+`<text x="${cx}" y="${cy+R*.12}" text-anchor="middle" fill="#fff" font-family="Archivo, system-ui, sans-serif" font-weight="900" font-size="${R*.42}">${topC}/${N}</text><text x="${cx}" y="${cy+R*.36}" text-anchor="middle" fill="#fff" font-family="Archivo, system-ui, sans-serif" font-weight="600" font-size="${Math.max(14,R*.11)}">${U}s</text>`};
  const ob2=new ResizeObserver(drawRing);ob2.observe(ring);observers.push(ob2);
 
  const top5=spots.slice(0,5);
  $('top').innerHTML=top5.map(([s,c],i)=>`<div class="row"><span class="nm">${logoFor(s,'small')?`<i class="mini" style="--i:${i};background:${logoBg(s)}"><img src="${logoFor(s,'small')}" alt=""></i>`:''}<span>${i+1}. ${esc(s)}</span></span><span class="t"><span class="f" style="--i:${i};width:${c/top5[0][1]*100}%;background:${palette[i]}"></span></span><b style="--i:${i}">${c}</b></div>`).join('');
- $('s4p').textContent=spots.length>1?`After ${topS}, ${spots[1][0]} came next with ${plural(spots[1][1],'order')}.`+(spots.length>5?` ${plural(spots.length-5,'more spot')} didn't make the top five.`:''):`One spot, all year. That's loyalty.`;
+ const nextC=(spots.find(([,c])=>c<topC)||[])[1],nextG=nextC?spots.filter(([,c])=>c===nextC).map(([n])=>n):[];
+ $('s4p').textContent=spots.length<2?`One spot, all year. That's loyalty.`:(topTied.length>1?`${andList(topTied.slice(0,4))}${topTied.length>4?' and more':''} tied for first with ${plural(topC,U)} each.`:nextG.length>1?`After ${topS}, ${andList(nextG.slice(0,3))}${nextG.length>3?' and others':''} came next, tied at ${plural(nextC,U)} each.`:`After ${topS}, ${nextG[0]} came next with ${plural(nextC,U)}.`)+(spots.length>5?` ${plural(spots.length-5,'more spot')} didn't make the top five.`:'');
 
  const byH=new Array(24).fill(0);O.forEach(o=>byH[o.h]++);const mh=Math.max(...byH),pk=byH.indexOf(mh);
  let lo=Math.min(...O.map(o=>o.h)),hi=Math.max(...O.map(o=>o.h));if(hi-lo<5){lo=Math.max(0,lo-2);hi=Math.min(23,hi+2)}
  let bs=0,bw=0;for(let h=0;h<23;h++){const s=byH[h]+byH[h+1];if(s>bs){bs=s;bw=h}}
- $('s5h').textContent=`${plural(bs,'order')} landed between ${hourLbl(bw)} and ${hourLbl((bw+2)%24)}`;
- $('s5p').textContent=`That's ${Math.round(bs/N*100)}% of your orders. ${hourLbl(pk)} was your single busiest hour, with ${plural(mh,'order')}.`;
+ $('s5h').textContent=`${plural(bs,U)} landed between ${hourLbl(bw)} and ${hourLbl((bw+2)%24)}`;
+ const pks=byH.map((v,h)=>v===mh?h:-1).filter(h=>h>=0);
+ $('s5p').textContent=`That's ${Math.round(bs/N*100)}% of your ${U}s. `+(pks.length>1?`${andList(pks.map(hourLbl))} tied as your busiest hours, with ${plural(mh,U)} each.`:`${hourLbl(pk)} was your single busiest hour, with ${plural(mh,U)}.`);
  const hs=[];for(let h=lo;h<=hi;h++)hs.push(h);
  const hoursEl=$('hours');hoursEl.style.gridTemplateColumns=`repeat(${hs.length},minmax(0,1fr))`;
  const thin=hs.length>12;
  hoursEl.innerHTML=hs.map((h,i)=>`<div class="col${byH[h]===mh?' hot':''}" style="--i:${i}"><em style="--i:${i}">${byH[h]||''}</em><i style="--i:${i};height:${byH[h]/mh*78}%"></i><span>${thin&&i%2?'':(h%12||12)+(h<12?'a':'p')}</span></div>`).join('');
 
  const byW=new Array(7).fill(0);O.forEach(o=>byW[o.wd]++);const mw=Math.max(...byW),topW=byW.indexOf(mw),wk=byW[5]+byW[6]+byW[0];
- $('s6h').textContent=WDL[topW]+'s';
+ const topDays=[1,2,3,4,5,6,0].filter(w=>byW[w]===mw);
+ $('s6h').textContent=andList(topDays.map(w=>WDL[w]+'s'));
  const zero=[0,1,2,3,4,5,6].filter(w=>!byW[w]).map(w=>WDL[w]);
- $('s6p').textContent=`${plural(mw,'order')} came on a ${WDL[topW]}. ${wk/N<.3?`Weekdays did the heavy lifting: only ${wk} on Fridays and weekends.`:`Fridays and weekends added ${wk} more.`}`+(zero.length===1?` None on a ${zero[0]}.`:'');
- $('days').innerHTML=[1,2,3,4,5,6,0].map((w,i)=>`<div class="col${w===topW?' hot':''}"><em style="--i:${i}">${byW[w]}</em><i style="--i:${i};height:${byW[w]/mw*78}%"></i><span>${WD[w]}</span></div>`).join('');
+ $('s6p').textContent=(topDays.length>1?`A tie, with ${plural(mw,U)} on each. `:`${plural(mw,U)} came on a ${WDL[topW]}. `)+`${wk/N<.3?(wk?`Weekdays did the heavy lifting: only ${wk} on Fridays and weekends.`:`Weekdays only: none on Fridays or weekends.`):`Fridays and weekends added ${wk} more.`}`+(zero.length===1?` None on a ${zero[0]}.`:'');
+ $('days').innerHTML=[1,2,3,4,5,6,0].map((w,i)=>`<div class="col${byW[w]===mw?' hot':''}"><em style="--i:${i}">${byW[w]}</em><i style="--i:${i};height:${byW[w]/mw*78}%"></i><span>${WD[w]}</span></div>`).join('');
 
  const byM=tally(O,o=>o.y*12+o.m),[pmk,pc]=byM[0],pm=pmk%12;const pSpend=O.filter(o=>o.y*12+o.m===pmk).reduce((s,o)=>s+o.amt,0);
  const perDay=new Map;O.forEach(o=>perDay.set(o.d,(perDay.get(o.d)||0)+1));
@@ -466,23 +471,25 @@ function render(O,name,refunds){
  const ds=[];for(let x=new Date(start);x<=end;x.setDate(x.getDate()+1))ds.push(dkey(x));
  let st=0,best=0,bestEnd=null;ds.forEach(k=>{if(perDay.has(k)){st++;if(st>best){best=st;bestEnd=k}}else st=0});
  const ei=ds.indexOf(bestEnd),streak=new Set(ds.slice(ei-best+1,ei+1)),toDate=k=>new Date(k+'T12:00');
- $('s7h').textContent=`${MN[pm]}: ${plural(pc,'order')}`;
- $('s7p').textContent=`${money(pSpend)} in one month, about ${Math.round(pSpend/total*100)}% of your total. `+(best>1?`Your longest streak was ${best} days in a row, ${fmtD(toDate(ds[ei-best+1]))} to ${fmtD(toDate(bestEnd))}.`:`You never ordered two days in a row.`);
+ const topMs=byM.filter(([,c])=>c===pc).map(([k])=>MN[k%12]);
+ $('s7h').textContent=topMs.length>1?`${andList(topMs)}: ${pc} each`:`${MN[pm]}: ${plural(pc,U)}`;
+ $('s7p').textContent=`${money(pSpend)} in ${topMs.length>1?MN[pm]:'one month'}, about ${Math.round(pSpend/total*100)}% of your total. `+(best>1?`Your longest streak was ${best} days in a row, ${fmtD(toDate(ds[ei-best+1]))} to ${fmtD(toDate(bestEnd))}.`:`You never went two days in a row.`);
  const weeks=ds.length/7;const cal=$('cal');cal.style.aspectRatio=`${weeks}/${7.6}`;cal.style.maxWidth=weeks<14?weeks*44+'px':'';
  const fd=dkey(first),ld=dkey(last);
- cal.innerHTML=ds.map((k,i)=>{const c=perDay.get(k)||0;const out=k<fd||k>ld;return `<i style="--i:${i}" class="${out?'x':c>1?'o2':c?'o1':''}${best>1&&streak.has(k)?' s':''}" title="${k}${c?': '+plural(c,'order'):''}"></i>`}).join('');
+ cal.innerHTML=ds.map((k,i)=>{const c=perDay.get(k)||0;const out=k<fd||k>ld;return `<i style="--i:${i}" class="${out?'x':c>1?'o2':c?'o1':''}${best>1&&streak.has(k)?' s':''}" title="${k}${c?': '+plural(c,U):''}"></i>`}).join('');
  const ml=[];let lm=-1;ds.forEach((k,i)=>{const d=toDate(k);if(i%7===0&&d.getMonth()!==lm){lm=d.getMonth();ml.push(MN[lm].slice(0,3))}});
  $('mlab').innerHTML=(ml.length>8?ml.filter((_,i)=>i%2===0):ml).map(m=>`<span>${m}</span>`).join('');
 
  const byT=[...O].sort((a,b)=>a.t.localeCompare(b.t)),early=byT[0],late=byT[N-1];
  const byA=[...O].sort((a,b)=>a.amt-b.amt),cheap=byA[0],big=byA[N-1];
- const times=v=>{const n=O.filter(o=>Math.abs(o.amt-v)<.005).length;return n>1?(n===2?', twice':`, ${n} times`):`, ${fmtD(O.find(o=>Math.abs(o.amt-v)<.005).dt)}`};
- const tiles=[['Earliest order',fmtT(early.t),`${early.spot}, ${fmtD(early.dt)}`],['Latest order',fmtT(late.t),`${late.spot}, ${fmtD(late.dt)}`],['Biggest order',money(big.amt),big.spot+times(big.amt)],['Smallest order',money(cheap.amt),cheap.spot+times(cheap.amt)]];
+ const times=v=>{const m=O.filter(o=>Math.abs(o.amt-v)<.005),sp=[...new Set(m.map(o=>o.spot))];return m.length===1?`${m[0].spot}, ${fmtD(m[0].dt)}`:sp.length===1?`${sp[0]}, ${m.length===2?'twice':m.length+' times'}`:`${m.length} times, at ${andList(sp.slice(0,3))}${sp.length>3?' and more':''}`};
+ const tiles=[['Earliest '+U,fmtT(early.t),`${early.spot}, ${fmtD(early.dt)}`],['Latest '+U,fmtT(late.t),`${late.spot}, ${fmtD(late.dt)}`],['Biggest '+U,money(big.amt),times(big.amt)],['Smallest '+U,money(cheap.amt),times(cheap.amt)]];
  $('ext').innerHTML=tiles.map(([a,b,c],i)=>`<div class="tile" style="--i:${i}"><small>${esc(a)}</small><strong>${esc(b)}</strong><span>${esc(c)}</span></div>`).join('');
 
- $('s9p').textContent=`You went back to ${topS} ${plural(topC,'time')} and tried ${plural(spots.length,'spot')} in all. Based on ${span}.`;
- SUM={name,yrTxt,N,total,ghN,span,top5:spots.slice(0,5),day:WDL[topW],hour:hourLbl(pk),month:MN[pm],streak:best,nSpots:spots.length};
- $('sum').innerHTML=`<h3>${esc(name?name+"'s":'My')} WashU Dining Recap ${esc(yrTxt)}</h3><div><small>Orders</small><b>${N}</b></div><div><small>Spent</small><b>${money(total)}</b></div><div><small>Top day</small><b>${WDL[topW]}</b></div><div><small>Top hour</small><b>${hourLbl(pk)}</b></div><div><small>Top month</small><b>${MN[pm]}</b></div><div><small>Longest streak</small><b>${plural(best,'day')}</b></div><div style="grid-column:1/-1"><small>Top spots</small><ol>${top5.map(([s,c])=>`<li>${esc(s)} (${c})</li>`).join('')}</ol></div>`;
+ $('s9p').textContent=`You went back to ${topTied.length>1&&topTied.length<=3?andList(topTied)+' '+plural(topC,'time')+' each':topS+' '+plural(topC,'time')} and tried ${plural(spots.length,'spot')} in all. Based on ${span}.`;
+ const dayTxt=topDays.length>1?topDays.map(w=>WD[w]).join(' & '):WDL[topW],hourTxt=pks.length>1?pks.map(hourLbl).join(' & '):hourLbl(pk),monTxt=topMs.length>1?topMs.map(m=>m.slice(0,3)).join(' & '):MN[pm];
+ SUM={name,yrTxt,N,total,ghN,span,top5:spots.slice(0,5),day:dayTxt,hour:hourTxt,month:monTxt,streak:best,nSpots:spots.length};
+ $('sum').innerHTML=`<h3>${esc(name?name+"'s":'My')} WashU Dining Recap ${esc(yrTxt)}</h3><div><small>${U==='order'?'Orders':'Purchases'}</small><b>${N}</b></div><div><small>Spent</small><b>${money(total)}</b></div><div><small>Top day</small><b>${esc(dayTxt)}</b></div><div><small>Top hour</small><b>${esc(hourTxt)}</b></div><div><small>Top month</small><b>${esc(monTxt)}</b></div><div><small>Longest streak</small><b>${plural(best,'day')}</b></div><div style="grid-column:1/-1"><small>Top spots</small><ol>${top5.map(([s,c])=>`<li>${esc(s)} (${c})</li>`).join('')}</ol></div>`;
 }
 
 /* deck */
@@ -575,7 +582,7 @@ let lastFiles=null,lastLabel='';
 const run=(files,label,fallbackName='')=>{lastFiles=files;lastLabel=label;
  try{const {orders,refunds,dupes}=extract(files,{off:false,inPerson:true});
   if(!orders.length){msg(`No campus dining purchases found in ${label}. Check that it's a Bear Bucks or Meal Points statement with descriptions like "Cafe_Building_Online_Grubhub".`,true);return}
-  render(orders,$('name').value.trim()||fallbackName,refunds);msg(`Found ${plural(orders.length,'order')} in ${label}.`+(dupes?` Skipped ${plural(dupes,'duplicate row')} where statements overlapped.`:''));
+  render(orders,$('name').value.trim()||fallbackName,refunds);msg(`Found ${plural(orders.length,'purchase')} in ${label}.`+(dupes?` Skipped ${plural(dupes,'duplicate row')} where statements overlapped.`:''));
   setup(true);if(document.activeElement)document.activeElement.blur();requestAnimationFrame(()=>go(1));
  }catch(err){msg(err.message||'Couldn\'t read those files.',true)}};
 const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({text:String(r.result),name:f.name});r.onerror=()=>rej(new Error(`Couldn't read ${f.name}.`));r.readAsText(f)});
