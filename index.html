@@ -225,7 +225,7 @@ function extract(files,withOff){
 function describe(desc){
  if(/off campus/i.test(desc))return ['Off-campus Grubhub','Off campus','Off campus'];
  const [left,right='']=desc.split(/_online_/i);const parts=left.split('_').map(s=>s.trim()).filter(Boolean);
- let loc=(parts[0]||left).replace(/^zz/i,'').trim(),bld=parts[1]||loc;
+ let loc=(parts[0]||left).replace(/^zz/i,'').trim().replace(/^BD\s+Servery$/i,'BD'),bld=parts[1]||loc;
  const station=right.trim(),isGH=/^grub\s*hub$/i.test(station)||!station;
  return [isGH?loc:station,loc,bld]}
 
