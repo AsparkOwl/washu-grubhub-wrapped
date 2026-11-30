@@ -154,7 +154,7 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
       <p class="kick">WashU Dining Recap</p>
       <h1>Your year of campus dining</h1>
       <p>Drop in your Bear Bucks and Meal Points statements as CSVs, one or several. You get a recap of everything you bought at campus dining spots, from Grubhub orders to purchases at the register: your top spots, your go-to hour, your busiest month and your longest streak.</p>
-      <p class="note">Your files never leave this page. They're read in your browser and isn't uploaded or saved anywhere.</p>
+      <p class="note" id="privacy">Your files never leave this page. They're read in your browser and aren't uploaded or saved anywhere.</p>
     </div>
     <div class="pic">
       <form class="ticket" id="form">
@@ -405,10 +405,20 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e
 
 const msg=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
 let lastFiles=null,lastLabel='';
-const run=(files,label)=>{lastFiles=files;lastLabel=label;
+/* saving uploads: set SAVE_URL to the Google Apps Script web app URL to turn it on */
+const SAVE_URL='';
+if(SAVE_URL)$('privacy').textContent='To help improve the site, the date, description and amount of each purchase on your statements are saved. Your name and balance are not.';
+const csvCell=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+const slim=text=>{const rows=parseCSV(text.replace(/^﻿/,''));if(rows.length<2)return '';const head=rows[0].map(h=>h.trim().toLowerCase());
+ const iD=head.findIndex(h=>h.includes('date')),iS=head.findIndex(h=>h.includes('desc')),iA=head.findIndex(h=>h.includes('amount'));if(iD<0||iS<0||iA<0)return '';
+ return ['Date,Description,Amount',...rows.slice(1).map(r=>[r[iD]||'',r[iS]||'',r[iA]||''].map(x=>csvCell(x.trim())).join(','))].join('\n')};
+const saveUploads=files=>{if(!SAVE_URL)return;try{const upload=Math.random().toString(36).slice(2,10);
+ const body=JSON.stringify({upload,files:files.map(f=>({csv:slim(f.text)})).filter(f=>f.csv)});
+ fetch(SAVE_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body}).catch(()=>{})}catch(e){}};
+const run=(files,label,isSample)=>{lastFiles=files;lastLabel=label;
  try{const {orders,refunds,dupes}=extract(files,{off:false,inPerson:true});
   if(!orders.length){msg(`No campus dining purchases found in ${label}. Check that it's a Bear Bucks or Meal Points statement with descriptions like "Cafe_Building_Online_Grubhub".`,true);return}
-  render(orders,$('name').value.trim(),refunds);msg(`Found ${plural(orders.length,'order')} in ${label}.`+(dupes?` Skipped ${plural(dupes,'duplicate row')} where statements overlapped.`:''));
+  render(orders,$('name').value.trim(),refunds);if(!isSample)saveUploads(files);msg(`Found ${plural(orders.length,'order')} in ${label}.`+(dupes?` Skipped ${plural(dupes,'duplicate row')} where statements overlapped.`:''));
   setup(true);requestAnimationFrame(()=>go(1));
  }catch(err){msg(err.message||'Couldn\'t read those files.',true)}};
 const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({text:String(r.result),name:f.name});r.onerror=()=>rej(new Error(`Couldn't read ${f.name}.`));r.readAsText(f)});
@@ -421,7 +431,7 @@ const drop=$('drop');
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>readFiles(e.dataTransfer.files));
-$('sample').addEventListener('click',()=>{if(!$('name').value.trim())$('name').value='Sam';run([{text:SAMPLE,name:'the sample statement'}],'the sample statement')});
+$('sample').addEventListener('click',()=>{if(!$('name').value.trim())$('name').value='Sam';run([{text:SAMPLE,name:'the sample statement'}],'the sample statement',true)});
 $('form').addEventListener('submit',e=>e.preventDefault());
 
 /* share card: drawn on a canvas at Instagram-story size */
