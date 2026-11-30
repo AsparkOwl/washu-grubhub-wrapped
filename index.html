@@ -21,6 +21,7 @@ body{background:var(--ink);color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif
 .deck::-webkit-scrollbar{display:none}
 .card{flex:0 0 100%;height:100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);align-items:center;padding:72px max(5vw,20px) 88px;overflow:hidden;position:relative}
 .card[hidden]{display:none}
+.card>.words,.card>.pic{position:relative}
 .words{display:flex;flex-direction:column;gap:14px}
 .kick{font-weight:600;font-size:clamp(17px,2vw,22px);margin:0;opacity:.92}
 .big{font-weight:900;font-size:clamp(60px,12vw,160px);line-height:.92;letter-spacing:-.04em;margin:0;white-space:nowrap}
@@ -29,7 +30,19 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
 .pic{height:min(62vh,520px);display:flex;align-items:center;justify-content:center}
 .fig{position:relative;width:100%;height:100%}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.c1{background:var(--tomato)}.c2{background:var(--mustard);color:var(--ink)}.c3{background:var(--basil)}.c4{background:var(--plum)}.c5{background:var(--pink);color:var(--ink)}.c6{background:var(--ink)}.c7{background:var(--paper);color:var(--ink)}
+.c1{background:linear-gradient(140deg,#ff6a3d,var(--tomato) 55%,#c62a4a);--b1:#ffd166;--b2:#ff3d7f;--b3:#ffa94d}
+.c2{background:linear-gradient(140deg,#ffd84d,var(--mustard) 55%,#ff9f1c);color:var(--ink);--b1:#ff6b3d;--b2:#fff1a8;--b3:#7fd1a8}
+.c3{background:linear-gradient(140deg,#2fa36b,var(--basil) 55%,#0f5a4a);--b1:#b8f36b;--b2:#36c5f0;--b3:#ffd166}
+.c4{background:linear-gradient(140deg,#5b2a7a,var(--plum) 55%,#1f1240);--b1:#ff5fa2;--b2:#7a5cff;--b3:#36c5f0}
+.c5{background:linear-gradient(140deg,#ffc2d1,var(--pink) 55%,#ff7aa2);color:var(--ink);--b1:#ffd166;--b2:#c9a7ff;--b3:#ff5f5f}
+.c6{background:linear-gradient(140deg,#2a1838,var(--ink) 60%,#0d1b2a);--b1:#ff5fa2;--b2:#36c5f0;--b3:#f2b705}
+.c7{background:linear-gradient(140deg,#fff8ea,var(--paper) 55%,#ffe0c2);color:var(--ink);--b1:#ff9fb2;--b2:#f2b705;--b3:#7fd1a8}
+.blobs{position:absolute!important;inset:0;pointer-events:none;overflow:hidden}
+.blobs i{position:absolute;border-radius:50%;opacity:.45;will-change:transform}
+.blobs i:nth-child(1){width:46vmin;height:46vmin;right:-12vmin;top:-14vmin;background:var(--b1)}
+.blobs i:nth-child(2){width:34vmin;height:34vmin;right:18%;bottom:-16vmin;background:var(--b2)}
+.blobs i:nth-child(3){width:22vmin;height:22vmin;left:-8vmin;bottom:8%;background:var(--b3);opacity:.35}
+.c2 .blobs i,.c5 .blobs i,.c7 .blobs i{opacity:.35}
 .ticket{background:var(--paper);color:var(--ink);width:min(100%,440px);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 18px 0 rgba(0,0,0,.2)}
 .drop{border:3px dashed rgba(0,0,0,.35);border-radius:12px;padding:26px 16px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center}
 .drop.over{border-color:var(--tomato);background:rgba(232,69,44,.08)}
@@ -52,11 +65,11 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
 .bars{width:100%;display:flex;flex-direction:column;gap:12px}
 .row{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-weight:600}
 .row .t{height:34px;border-radius:6px;background:rgba(255,255,255,.18)}
-.row .f{display:block;height:100%;border-radius:6px}
+.row .f{display:block;height:100%;border-radius:6px;transform-origin:left}
 .row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:900;font-size:20px}
 .cols{width:100%;height:100%;display:grid;align-items:end;gap:6px}
 .col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;font-size:13px;font-weight:600}
-.col i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:currentColor;opacity:.35}
+.col i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:currentColor;opacity:.35;transform-origin:bottom}
 .col.hot i{opacity:1}
 .col em{font-style:normal;font-weight:900;font-size:16px}
 .receipt{background:var(--paper);color:var(--ink);width:min(100%,380px);padding:26px 26px 34px;font-weight:600;clip-path:polygon(0 0,100% 0,100% 100%,94% 97%,88% 100%,82% 97%,76% 100%,70% 97%,64% 100%,58% 97%,52% 100%,46% 97%,40% 100%,34% 97%,28% 100%,22% 97%,16% 100%,10% 97%,4% 100%,0 97%);box-shadow:0 18px 0 rgba(0,0,0,.18);transform:rotate(-2deg);max-height:100%;overflow:hidden}
@@ -84,8 +97,8 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
 .sum ol{margin:4px 0 0;padding-left:1.2em;font-weight:600;font-size:15px}
 .prog{position:fixed;top:14px;left:max(5vw,20px);right:max(5vw,20px);display:flex;gap:5px;z-index:3}
 .prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}
-.prog i.on{background:#fff}
-.light .prog i{background:rgba(0,0,0,.2)}.light .prog i.on{background:var(--ink)}
+.prog i.on{background:rgba(255,255,255,.35)}
+.light .prog i,.light .prog i.on{background:rgba(0,0,0,.2)}
 .nav{position:fixed;bottom:18px;right:max(5vw,20px);display:flex;gap:10px;z-index:3}
 .nav button{width:48px;height:48px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font:900 20px Archivo,sans-serif;cursor:pointer}
 .nav button:hover{background:rgba(0,0,0,.55)}
@@ -93,9 +106,41 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
 .nav button:disabled{opacity:.3;cursor:default}
 .count{position:fixed;bottom:30px;left:max(5vw,20px);font-weight:600;font-size:14px;z-index:3;opacity:.85}
 .light .count{color:var(--ink)}
-.card.on .anim{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
-@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.card.on .anim{animation:none}}
+@media(prefers-reduced-motion:no-preference){
+.blobs i:nth-child(1){animation:float1 14s ease-in-out infinite alternate}
+.blobs i:nth-child(2){animation:float2 17s ease-in-out infinite alternate}
+.blobs i:nth-child(3){animation:float1 11s ease-in-out infinite alternate-reverse}
+.card.on .words.anim>*{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms + 80ms)}
+.card.on .pic.anim{animation:pop .9s cubic-bezier(.2,.9,.25,1.15) .2s both}
+.card.on .row .f{animation:growX 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.45s + var(--i,0)*90ms)}
+.card.on .row b{animation:fade .5s both;animation-delay:calc(.8s + var(--i,0)*90ms)}
+.card.on .col i{animation:growY .9s cubic-bezier(.2,.8,.2,1.1) both;animation-delay:calc(.35s + var(--i,0)*45ms)}
+.card.on .col em{animation:fade .4s both;animation-delay:calc(.8s + var(--i,0)*45ms)}
+.card.on .bowl{animation:drop .6s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(.25s + var(--i,0)*28ms)}
+.card.on .arc{animation:draw 1.4s cubic-bezier(.4,0,.2,1) .35s both}
+.card.on .cal i{animation:fade .35s both;animation-delay:calc(.3s + var(--i,0)*5ms)}
+.card.on .tile{animation:pop .7s cubic-bezier(.2,.9,.25,1.2) both;animation-delay:calc(.3s + var(--i,0)*120ms)}
+.card.on .receipt{animation:print 1s cubic-bezier(.2,.8,.2,1) .2s both}
+.card.on .line{animation:fade .35s both;animation-delay:calc(.55s + var(--i,0)*70ms)}
+.card.on .sum{animation:flip 1s cubic-bezier(.2,.8,.2,1) .2s both}
+.prog i::after{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+}
+.prog i{position:relative;overflow:hidden}
+.prog i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+.prog i.on::after{transform:scaleX(1)}
+.light .prog i::after{background:var(--ink)}
+.bowl{transform-box:fill-box;transform-origin:50% 100%}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.82) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes growX{from{transform:scaleX(0)}}
+@keyframes growY{from{transform:scaleY(0)}}
+@keyframes fade{from{opacity:0}}
+@keyframes drop{from{opacity:0;transform:translateY(-60%) scale(.4)}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}}
+@keyframes print{from{opacity:0;transform:translateY(-40px) rotate(-2deg);clip-path:inset(0 0 100% 0)}to{opacity:1}}
+@keyframes flip{from{opacity:0;transform:perspective(900px) rotateY(-70deg) scale(.9)}}
+@keyframes float1{to{transform:translate(-6vmin,7vmin) scale(1.15)}}
+@keyframes float2{to{transform:translate(8vmin,-6vmin) scale(.9)}}
 @media(max-width:760px){.card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:start;gap:18px;padding:52px 20px 84px;overflow-y:auto}.pic{height:auto;min-height:240px}.fig{height:300px}.big{font-size:clamp(54px,18vw,110px)}.row{grid-template-columns:minmax(6.5em,8em) minmax(0,1fr) 2.6em}.cols{height:220px}.pair{gap:10px}.tile{padding:14px}.ticket{padding:20px}}
 </style>
 </head>
@@ -242,33 +287,33 @@ function render(O,name,refunds){
  const span=`${fmtD(first)} to ${fmtD(last)}${yrs.length>1?'':', '+yrs[0]}`;
 
  $('s1k').textContent=`${who}our ${yrTxt} in campus food`;
- $('s1n').textContent=N;
+ $('s1n').textContent=N;$('s1n').dataset.count=N;$('s1n').dataset.fmt='int';
  $('s1p').textContent=`From ${fmtD(first)} to ${fmtD(last)}, you ordered from ${plural(spots.length,'spot')} on ${plural(days.length,'different day')}. Every bowl here is one order.`+(refunds?` (${plural(refunds,'refunded order')} left out.)`:'');
  const bowls=$('bowls');
  const drawBowls=()=>{const W=bowls.clientWidth,H=bowls.clientHeight;if(!W||!H)return;let cols=Math.max(4,Math.round(Math.sqrt(N*W/H)));const rows=Math.ceil(N/cols),cw=W/cols,ch=H/rows,r=Math.min(cw,ch)*.36;
   bowls.innerHTML=O.map((o,i)=>{const x=(i%cols+.5)*cw,y=(Math.floor(i/cols)+.5)*ch,c=colorOf.get(o.spot);
-  return `<g transform="translate(${x},${y})"><ellipse cx="0" cy="${r*.62}" rx="${r*.9}" ry="${r*.18}" fill="rgba(0,0,0,.18)"/><path d="M${-r} ${-r*.15} A${r} ${r*.95} 0 0 0 ${r} ${-r*.15} Z" fill="${c}"/><ellipse cx="0" cy="${-r*.15}" rx="${r}" ry="${r*.26}" fill="${c}"/><ellipse cx="0" cy="${-r*.15}" rx="${r*.82}" ry="${r*.17}" fill="rgba(0,0,0,.14)"/></g>`}).join('')};
+  return `<g transform="translate(${x},${y})"><g class="bowl" style="--i:${i}"><ellipse cx="0" cy="${r*.62}" rx="${r*.9}" ry="${r*.18}" fill="rgba(0,0,0,.18)"/><path d="M${-r} ${-r*.15} A${r} ${r*.95} 0 0 0 ${r} ${-r*.15} Z" fill="${c}"/><ellipse cx="0" cy="${-r*.15}" rx="${r}" ry="${r*.26}" fill="${c}"/><ellipse cx="0" cy="${-r*.15}" rx="${r*.82}" ry="${r*.17}" fill="rgba(0,0,0,.14)"/></g></g>`}).join('')};
  const ob1=new ResizeObserver(drawBowls);ob1.observe(bowls);observers.push(ob1);
 
  const amts=tally(O,o=>o.amt.toFixed(2));
- $('s2n').textContent=money(total);
+ $('s2n').textContent=money(total);$('s2n').dataset.count=total;$('s2n').dataset.fmt='money';
  $('s2p').textContent=`That's about ${money(total/N)} an order. Your most common total was $${amts[0][0]}, ${amts[0][1]===1?'once':plural(amts[0][1],'time')}.`;
  const shown=spots.slice(0,8),rest=spots.slice(8);
  $('receipt').innerHTML=`<h3>Campus Eats</h3><div class="sm">${esc(span)} · ${plural(N,'order')}</div>`+
-  shown.map(([s,c])=>`<div class="line"><span>${c}× ${esc(s)}</span><span>${money(spend.get(s))}</span></div>`).join('')+
+  shown.map(([s,c],i)=>`<div class="line" style="--i:${i}"><span>${c}× ${esc(s)}</span><span>${money(spend.get(s))}</span></div>`).join('')+
   (rest.length?`<div class="line"><span>${plural(rest.length,'other spot')}</span><span>${money(rest.reduce((t,[s])=>t+spend.get(s),0))}</span></div>`:'')+
-  `<div class="line tot"><span>Total</span><span>${money(total)}</span></div>`;
+  `<div class="line tot" style="--i:${shown.length+1}"><span>Total</span><span>${money(total)}</span></div>`;
 
  const [topS,topC]=spots[0],topO=O.filter(o=>o.spot===topS),topLoc=tally(topO,o=>o.loc+'|'+o.bld)[0][0].split('|');
  $('s3h').textContent=topS;
  $('s3p').textContent=`${plural(topC,'order')} and ${money(spend.get(topS))}. That's ${Math.round(topC/N*100)}% of everything you ordered`+(topLoc[0]!==topS?`, mostly at ${topLoc[0]} in ${topLoc[1]}.`:topLoc[1]!==topS?`, picked up in ${topLoc[1]}.`:'.');
  const ring=$('ring');
  const drawRing=()=>{const W=ring.clientWidth,H=ring.clientHeight;if(!W||!H)return;const cx=W/2,cy=H/2,R=Math.min(W,H)*.42,sw=R*.32,C=2*Math.PI*(R-sw/2),f=topC/N;
-  ring.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="${sw}"/><circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" stroke="#ffd166" stroke-width="${sw}" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${cx} ${cy})"/><text x="${cx}" y="${cy+R*.12}" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="900" font-size="${R*.42}">${topC}/${N}</text><text x="${cx}" y="${cy+R*.36}" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="600" font-size="${Math.max(14,R*.11)}">orders</text>`};
+  ring.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="${sw}"/><circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" class="arc" style="--len:${C*f}" stroke="#ffd166" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${cx} ${cy})"/><text x="${cx}" y="${cy+R*.12}" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="900" font-size="${R*.42}">${topC}/${N}</text><text x="${cx}" y="${cy+R*.36}" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="600" font-size="${Math.max(14,R*.11)}">orders</text>`};
  const ob2=new ResizeObserver(drawRing);ob2.observe(ring);observers.push(ob2);
 
  const top5=spots.slice(0,5);
- $('top').innerHTML=top5.map(([s,c],i)=>`<div class="row"><span>${i+1}. ${esc(s)}</span><span class="t"><span class="f" style="width:${c/top5[0][1]*100}%;background:${palette[i]}"></span></span><b>${c}</b></div>`).join('');
+ $('top').innerHTML=top5.map(([s,c],i)=>`<div class="row"><span>${i+1}. ${esc(s)}</span><span class="t"><span class="f" style="--i:${i};width:${c/top5[0][1]*100}%;background:${palette[i]}"></span></span><b style="--i:${i}">${c}</b></div>`).join('');
  $('s4p').textContent=spots.length>1?`After ${topS}, ${spots[1][0]} came next with ${plural(spots[1][1],'order')}.`+(spots.length>5?` ${plural(spots.length-5,'more spot')} didn't make the top five.`:''):`One spot, all year. That's loyalty.`;
 
  const byH=new Array(24).fill(0);O.forEach(o=>byH[o.h]++);const mh=Math.max(...byH),pk=byH.indexOf(mh);
@@ -279,13 +324,13 @@ function render(O,name,refunds){
  const hs=[];for(let h=lo;h<=hi;h++)hs.push(h);
  const hoursEl=$('hours');hoursEl.style.gridTemplateColumns=`repeat(${hs.length},minmax(0,1fr))`;
  const thin=hs.length>12;
- hoursEl.innerHTML=hs.map((h,i)=>`<div class="col${byH[h]===mh?' hot':''}"><em>${byH[h]||''}</em><i style="height:${byH[h]/mh*78}%"></i><span>${thin&&i%2?'':(h%12||12)+(h<12?'a':'p')}</span></div>`).join('');
+ hoursEl.innerHTML=hs.map((h,i)=>`<div class="col${byH[h]===mh?' hot':''}" style="--i:${i}"><em style="--i:${i}">${byH[h]||''}</em><i style="--i:${i};height:${byH[h]/mh*78}%"></i><span>${thin&&i%2?'':(h%12||12)+(h<12?'a':'p')}</span></div>`).join('');
 
  const byW=new Array(7).fill(0);O.forEach(o=>byW[o.wd]++);const mw=Math.max(...byW),topW=byW.indexOf(mw),wk=byW[5]+byW[6]+byW[0];
  $('s6h').textContent=WDL[topW]+'s';
  const zero=[0,1,2,3,4,5,6].filter(w=>!byW[w]).map(w=>WDL[w]);
  $('s6p').textContent=`${plural(mw,'order')} came on a ${WDL[topW]}. ${wk/N<.3?`Weekdays did the heavy lifting: only ${wk} on Fridays and weekends.`:`Fridays and weekends added ${wk} more.`}`+(zero.length===1?` None on a ${zero[0]}.`:'');
- $('days').innerHTML=[1,2,3,4,5,6,0].map(w=>`<div class="col${w===topW?' hot':''}"><em>${byW[w]}</em><i style="height:${byW[w]/mw*78}%"></i><span>${WD[w]}</span></div>`).join('');
+ $('days').innerHTML=[1,2,3,4,5,6,0].map((w,i)=>`<div class="col${w===topW?' hot':''}"><em style="--i:${i}">${byW[w]}</em><i style="--i:${i};height:${byW[w]/mw*78}%"></i><span>${WD[w]}</span></div>`).join('');
 
  const byM=tally(O,o=>o.y*12+o.m),[pmk,pc]=byM[0],pm=pmk%12;const pSpend=O.filter(o=>o.y*12+o.m===pmk).reduce((s,o)=>s+o.amt,0);
  const perDay=new Map;O.forEach(o=>perDay.set(o.d,(perDay.get(o.d)||0)+1));
@@ -297,7 +342,7 @@ function render(O,name,refunds){
  $('s7p').textContent=`${money(pSpend)} in one month, about ${Math.round(pSpend/total*100)}% of your total. `+(best>1?`Your longest streak was ${best} days in a row, ${fmtD(toDate(ds[ei-best+1]))} to ${fmtD(toDate(bestEnd))}.`:`You never ordered two days in a row.`);
  const weeks=ds.length/7;const cal=$('cal');cal.style.aspectRatio=`${weeks}/${7.6}`;cal.style.maxWidth=weeks<14?weeks*44+'px':'';
  const fd=dkey(first),ld=dkey(last);
- cal.innerHTML=ds.map(k=>{const c=perDay.get(k)||0;const out=k<fd||k>ld;return `<i class="${out?'x':c>1?'o2':c?'o1':''}${best>1&&streak.has(k)?' s':''}" title="${k}${c?': '+plural(c,'order'):''}"></i>`}).join('');
+ cal.innerHTML=ds.map((k,i)=>{const c=perDay.get(k)||0;const out=k<fd||k>ld;return `<i style="--i:${i}" class="${out?'x':c>1?'o2':c?'o1':''}${best>1&&streak.has(k)?' s':''}" title="${k}${c?': '+plural(c,'order'):''}"></i>`}).join('');
  const ml=[];let lm=-1;ds.forEach((k,i)=>{const d=toDate(k);if(i%7===0&&d.getMonth()!==lm){lm=d.getMonth();ml.push(MN[lm].slice(0,3))}});
  $('mlab').innerHTML=(ml.length>8?ml.filter((_,i)=>i%2===0):ml).map(m=>`<span>${m}</span>`).join('');
 
@@ -305,7 +350,7 @@ function render(O,name,refunds){
  const byA=[...O].sort((a,b)=>a.amt-b.amt),cheap=byA[0],big=byA[N-1];
  const times=v=>{const n=O.filter(o=>Math.abs(o.amt-v)<.005).length;return n>1?(n===2?', twice':`, ${n} times`):`, ${fmtD(O.find(o=>Math.abs(o.amt-v)<.005).dt)}`};
  const tiles=[['Earliest order',fmtT(early.t),`${early.spot}, ${fmtD(early.dt)}`],['Latest order',fmtT(late.t),`${late.spot}, ${fmtD(late.dt)}`],['Biggest order',money(big.amt),big.spot+times(big.amt)],['Smallest order',money(cheap.amt),cheap.spot+times(cheap.amt)]];
- $('ext').innerHTML=tiles.map(([a,b,c])=>`<div class="tile"><small>${esc(a)}</small><strong>${esc(b)}</strong><span>${esc(c)}</span></div>`).join('');
+ $('ext').innerHTML=tiles.map(([a,b,c],i)=>`<div class="tile" style="--i:${i}"><small>${esc(a)}</small><strong>${esc(b)}</strong><span>${esc(c)}</span></div>`).join('');
 
  const blds=tally(O,o=>o.bld);
  $('s9p').textContent=`${blds[0][0]} was your home base with ${plural(blds[0][1],'pickup')}`+(blds[1]?`, then ${blds[1][0]} with ${blds[1][1]}.`:'.')+` Based on ${span}.`;
@@ -315,10 +360,23 @@ function render(O,name,refunds){
 /* deck */
 const deck=$('deck'),all=[...deck.children],prog=$('prog');
 let cards=[all[0]],cur=-1,io=null;
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+all.forEach(c=>{const b=document.createElement('div');b.className='blobs';b.setAttribute('aria-hidden','true');b.innerHTML='<i></i><i></i><i></i>';c.prepend(b);
+ c.querySelectorAll('.words.anim').forEach(w=>[...w.children].forEach((el,k)=>el.style.setProperty('--i',k)))});
+const countUp=card=>{card.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,isM=el.dataset.fmt==='money',fmt=v=>isM?money(v):String(Math.round(v));
+ if(still.matches){el.textContent=fmt(to);return}const t0=performance.now(),dur=1100;
+ const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1&&card.classList.contains('on'))requestAnimationFrame(step);else el.textContent=fmt(to)};requestAnimationFrame(step)})};
+/* layered motion while swiping: words and pictures move at different speeds */
+let raf=0;const parallax=()=>{raf=0;if(still.matches)return;const W=deck.clientWidth||1;
+ cards.forEach(c=>{const p=(c.offsetLeft-deck.scrollLeft)/W;if(Math.abs(p)>1.2)return;const a=Math.abs(p);
+  c.querySelectorAll('.words').forEach(el=>{el.style.translate=`${p*18}% 0`;el.style.opacity=String(1-Math.min(a,1)*.7)});
+  c.querySelectorAll('.pic').forEach(el=>{el.style.translate=`${p*45}% ${a*6}%`;el.style.rotate=`${p*6}deg`;el.style.scale=String(1-a*.15)});
+  c.querySelectorAll('.blobs').forEach(el=>{el.style.translate=`${p*-25}% 0`})})};
+deck.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(parallax)},{passive:true});
 const set=i=>{if(i===cur)return;cur=i;cards.forEach((c,j)=>c.classList.toggle('on',j===i));[...prog.children].forEach((b,j)=>b.classList.toggle('on',j<=i));
  document.body.classList.toggle('light',cards[i].matches('.c2,.c5,.c7'));
  const one=cards.length===1;$('count').textContent=one?'':`${i+1} of ${cards.length}`;prog.style.display=one?'none':'';document.querySelector('.nav').style.display=one?'none':'';
- $('prev').disabled=i===0;$('next').disabled=i===cards.length-1};
+ $('prev').disabled=i===0;$('next').disabled=i===cards.length-1;countUp(cards[i])};
 const go=i=>{i=Math.max(0,Math.min(cards.length-1,i));cards[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',inline:'start',block:'nearest'})};
 const setup=show=>{all.slice(1).forEach(c=>c.hidden=!show);cards=show?all:[all[0]];prog.innerHTML=cards.map(()=>'<i></i>').join('');
  if(io)io.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)set(cards.indexOf(e.target))}),{root:deck,threshold:[.6]});
