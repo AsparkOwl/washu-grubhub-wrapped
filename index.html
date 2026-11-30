@@ -406,7 +406,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e
 const msg=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
 let lastFiles=null,lastLabel='';
 /* saving uploads: set SAVE_URL to the Google Apps Script web app URL to turn it on */
-const SAVE_URL='';
+const SAVE_URL='https://script.google.com/macros/s/AKfycbx4xHDUYNwwuEAV4J0-iCDyrEW0iHWgoK_ETufS6er2EeTiB2_Mt_VyGpd2CZaQTb2u/exec';
 if(SAVE_URL)$('privacy').textContent='To help improve the site, the date, description and amount of each purchase on your statements are saved. Your name and balance are not.';
 const csvCell=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
 const slim=text=>{const rows=parseCSV(text.replace(/^﻿/,''));if(rows.length<2)return '';const head=rows[0].map(h=>h.trim().toLowerCase());
