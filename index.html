@@ -34,8 +34,6 @@ body{background:var(--ink);color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif
 .doo{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);will-change:transform}
 .doo svg{width:100%;height:100%;overflow:visible;display:block}
 .doo path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-.beam{position:absolute;bottom:-10%;width:90vmax;height:130vh;margin-left:-45vmax;transform-origin:50% 100%;background:conic-gradient(from -14deg at 50% 100%,transparent 0deg,rgba(255,255,255,.26) 14deg,transparent 28deg);will-change:transform;mix-blend-mode:soft-light}
-.c2 .beam,.c5 .beam,.c7 .beam{background:conic-gradient(from -14deg at 50% 100%,transparent 0deg,rgba(255,255,255,.55) 14deg,transparent 28deg)}
 .card.keep{visibility:visible;z-index:1}
 .card.cur{z-index:2}
 .card.leaving{transition:transform 1.05s cubic-bezier(.65,0,.35,1);transform:scale(1.08)}
@@ -151,7 +149,6 @@ h1,h2,.big{perspective:700px}
 .ribw{animation:sway var(--sd2) ease-in-out infinite alternate}
 .doo path{animation:draw2 var(--dd) ease-in-out var(--ddl) infinite}
 .doo{animation:spinz var(--dr) linear infinite}
-.beam{animation:sweep var(--bd) ease-in-out var(--bdl) infinite alternate}
 .spark{animation:twinkle var(--d) ease-in-out var(--dl) infinite}
 .fly{animation:fly var(--d) linear var(--dl) infinite}
 .fly svg{animation:var(--spin) var(--sd) linear infinite}
@@ -185,7 +182,6 @@ h1,h2,.big{perspective:700px}
 @keyframes flow{to{transform:translateX(-50%)}}
 @keyframes sway{from{translate:0 -28px}to{translate:0 28px}}
 @keyframes draw2{0%{stroke-dashoffset:100}45%,58%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
-@keyframes sweep{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
 @keyframes band{0%{transform:translateX(-115%)}40%,62%{transform:translateX(0)}100%{transform:translateX(115%)}}
 @keyframes flash{0%{opacity:.3}100%{opacity:0}}
@@ -502,7 +498,7 @@ all.forEach(c=>{
 const countUp=card=>{card.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,isM=el.dataset.fmt==='money',fmt=v=>isM?money(v):String(Math.round(v));
  if(still.matches){el.textContent=fmt(to);return}const t0=performance.now(),dur=1100;
  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1&&card.classList.contains('on'))requestAnimationFrame(step);else el.textContent=fmt(to)};requestAnimationFrame(step)})};
-/* flashy mode: every card has flowing silk ribbons, self-drawing doodles, swinging spotlights,
+/* flashy mode: every card has flowing silk ribbons, self-drawing doodles,
    twinkling sparkles and
    shapes flying past. */
 const SHAPES=[
@@ -525,7 +521,6 @@ const buildFx=c=>{const f=document.createElement('div');f.className='fx';f.setAt
  const DOODLES=['M50 50 m-2 0 a2 2 0 1 1 4 0 a6 6 0 1 1 -12 0 a10 10 0 1 1 20 0 a16 16 0 1 1 -32 0 a22 22 0 1 1 44 0','M5 60 C20 10 35 10 35 45 S55 80 60 45 S80 10 95 40','M10 70 L25 30 L40 70 L55 30 L70 70 L85 30','M50 8 L61 38 L93 38 L67 57 L77 88 L50 69 L23 88 L33 57 L7 38 L39 38Z','M10 50 Q30 10 50 50 T90 50','M20 80 C5 50 30 20 50 40 C70 60 95 30 80 15'];
  const dpos=small?[[78,4],[4,86],[82,82]]:[[3,6],[90,8],[2,82],[88,78],[46,2],[58,88]];
  h+=dpos.map(([x,y],k)=>`<div class="doo" style="--x:${x}%;--y:${y}%;--s:${small?70:90+Math.round(rnd()*50)}px;--dr:${(18+rnd()*14).toFixed(0)}s"><svg viewBox="0 0 100 100"><path pathLength="100" stroke-dasharray="100" d="${DOODLES[k%DOODLES.length]}" stroke="${cols[k%4]}" style="--dd:${(3.6+rnd()*2).toFixed(1)}s;--ddl:${(-rnd()*4).toFixed(1)}s"/></svg></div>`).join('');
- h+=[[18,7,0],[82,9,-3],[50,11,-6]].map(([x,d,dl])=>`<div class="beam" style="left:${x}%;--bd:${d}s;--bdl:${dl}s"></div>`).join('');
  for(let k=0;k<(small?10:18);k++)h+=`<div class="spark" style="--x:${(rnd()*96).toFixed(1)}%;--y:${(rnd()*94).toFixed(1)}%;--s:${Math.round(10+rnd()*18)}px;--d:${(1.4+rnd()*1.8).toFixed(1)}s;--dl:${(-rnd()*3).toFixed(1)}s">${SHAPES[0](cols[k%4])}</div>`;
  for(let k=0;k<(small?8:14);k++){const dir=rnd()<.5?1:-1,d=5+rnd()*7;
   h+=`<div class="fly" style="--x:${dir>0?-12:108}vw;--y:${(rnd()*100).toFixed(0)}%;--dx:${dir*(130+rnd()*30)}vw;--dy:${((rnd()-.5)*60).toFixed(0)}vh;--d:${d.toFixed(1)}s;--dl:${(-rnd()*d).toFixed(1)}s;--s:${Math.round(14+rnd()*30)}px;--spin:${spins[k%4]};--sd:${(1.2+rnd()*2.4).toFixed(1)}s;opacity:${(.55+rnd()*.4).toFixed(2)}">${SHAPES[1+k%5](cols[k%4])}</div>`}
