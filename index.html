@@ -153,7 +153,7 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
     <div class="words">
       <p class="kick">WashU Dining Recap</p>
       <h1>Your year of campus dining</h1>
-      <p>Drop in your Bear Bucks statements as CSVs, one or several. You get a recap of everything you bought at campus dining spots, from Grubhub orders to purchases at the register: your top spots, your go-to hour, your busiest month and your longest streak.</p>
+      <p>Drop in your Bear Bucks and Meal Points statements as CSVs, one or several. You get a recap of everything you bought at campus dining spots, from Grubhub orders to purchases at the register: your top spots, your go-to hour, your busiest month and your longest streak.</p>
       <p class="note">Your files never leave this page. They're read in your browser and isn't uploaded or saved anywhere.</p>
     </div>
     <div class="pic">
@@ -407,7 +407,7 @@ const msg=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err
 let lastFiles=null,lastLabel='';
 const run=(files,label)=>{lastFiles=files;lastLabel=label;
  try{const {orders,refunds,dupes}=extract(files,{off:false,inPerson:true});
-  if(!orders.length){msg(`No campus dining purchases found in ${label}. Check that it's a Bear Bucks statement with descriptions like "Cafe_Building_Online_Grubhub".`,true);return}
+  if(!orders.length){msg(`No campus dining purchases found in ${label}. Check that it's a Bear Bucks or Meal Points statement with descriptions like "Cafe_Building_Online_Grubhub".`,true);return}
   render(orders,$('name').value.trim(),refunds);msg(`Found ${plural(orders.length,'order')} in ${label}.`+(dupes?` Skipped ${plural(dupes,'duplicate row')} where statements overlapped.`:''));
   setup(true);requestAnimationFrame(()=>go(1));
  }catch(err){msg(err.message||'Couldn\'t read those files.',true)}};

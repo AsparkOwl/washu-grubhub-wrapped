@@ -1,6 +1,6 @@
 # WashU Dining Recap
 
-A year-in-review for WashU campus dining: Grubhub orders and in-person purchases. Drop in one or more Bear Bucks statements exported as CSVs and get a set of recap cards: top spots, total spent, busiest hour, day and month, longest streak, and more.
+A year-in-review for WashU campus dining: Grubhub orders and in-person purchases. Drop in one or more Bear Bucks or Meal Points statements exported as CSVs and get a set of recap cards: top spots, total spent, busiest hour, day and month, longest streak, and more.
 
 Everything runs in your browser. The CSV is never uploaded or stored anywhere.
 
