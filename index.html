@@ -32,12 +32,12 @@ body{background:var(--ink);color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif
 .wipe.back{scale:-1 1}
 .wipe i{flex:1;transform:translateX(-115%)}
 .flashw{position:fixed;inset:0;z-index:59;background:#fff;pointer-events:none;opacity:0}
-.mq{position:absolute;left:-10%;width:120%;white-space:nowrap;font-weight:900;font-size:clamp(70px,13vw,190px);line-height:1;letter-spacing:-.03em;transform:rotate(-9deg);will-change:transform}
-.mq span{display:inline-block;will-change:transform}
-.mq.o{color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.22)}
-.mq.f{color:rgba(255,255,255,.08)}
-.c2 .mq.o,.c5 .mq.o,.c7 .mq.o{-webkit-text-stroke-color:rgba(0,0,0,.12)}
-.c2 .mq.f,.c5 .mq.f,.c7 .mq.f{color:rgba(0,0,0,.05)}
+.rib{position:absolute;left:0;width:200%;height:220px;margin-top:-110px;will-change:transform}
+.rib svg{display:block;width:100%;height:100%;overflow:visible}
+.ribw{position:absolute;left:-15%;width:130%;height:0;transform:rotate(var(--rr))}
+.doo{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);will-change:transform}
+.doo svg{width:100%;height:100%;overflow:visible;display:block}
+.doo path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .beam{position:absolute;bottom:-10%;width:90vmax;height:130vh;margin-left:-45vmax;transform-origin:50% 100%;background:conic-gradient(from -14deg at 50% 100%,transparent 0deg,rgba(255,255,255,.26) 14deg,transparent 28deg);will-change:transform;mix-blend-mode:soft-light}
 .c2 .beam,.c5 .beam,.c7 .beam{background:conic-gradient(from -14deg at 50% 100%,transparent 0deg,rgba(255,255,255,.55) 14deg,transparent 28deg)}
 .card.leaving .words,.card.leaving .pic{transition:opacity .38s ease,transform .45s cubic-bezier(.5,0,.75,0);opacity:0}
@@ -146,8 +146,11 @@ h1,h2,.big{perspective:700px}
 .card.on .words.anim>.big{animation:flipbig 1s cubic-bezier(.2,.9,.3,1.2) .1s both}
 .card.on .words.anim>*{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*90ms + 80ms)}
 .card.on .pic.anim{animation:popin 1s cubic-bezier(.2,1.5,.4,1) .15s both}
-.mq span{animation:marq var(--md) linear infinite}
-.mq.r span{animation-direction:reverse}
+.rib{animation:flow var(--fd) linear infinite}
+.rib.r{animation-direction:reverse}
+.ribw{animation:sway var(--sd2) ease-in-out infinite alternate}
+.doo path{animation:draw2 var(--dd) ease-in-out var(--ddl) infinite}
+.doo{animation:spinz var(--dr) linear infinite}
 .beam{animation:sweep var(--bd) ease-in-out var(--bdl) infinite alternate}
 .spark{animation:twinkle var(--d) ease-in-out var(--dl) infinite}
 .fly{animation:fly var(--d) linear var(--dl) infinite}
@@ -181,7 +184,9 @@ h1,h2,.big{perspective:700px}
 @keyframes bob{to{translate:0 -10px;rotate:3deg}}
 @keyframes popin{0%{opacity:0;transform:scale(.4) rotate(12deg)}100%{opacity:1;transform:none}}
 @keyframes punch{0%{opacity:0;transform:scale(.25) rotate(-10deg)}100%{opacity:1;transform:none}}
-@keyframes marq{to{transform:translateX(-50%)}}
+@keyframes flow{to{transform:translateX(-50%)}}
+@keyframes sway{from{translate:0 -28px}to{translate:0 28px}}
+@keyframes draw2{0%{stroke-dashoffset:100}45%,58%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
 @keyframes sweep{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
 @keyframes band{0%{transform:translateX(-115%)}40%,62%{transform:translateX(0)}100%{transform:translateX(115%)}}
@@ -499,7 +504,8 @@ all.forEach(c=>{
 const countUp=card=>{card.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,isM=el.dataset.fmt==='money',fmt=v=>isM?money(v):String(Math.round(v));
  if(still.matches){el.textContent=fmt(to);return}const t0=performance.now(),dur=1100;
  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1&&card.classList.contains('on'))requestAnimationFrame(step);else el.textContent=fmt(to)};requestAnimationFrame(step)})};
-/* flashy mode: every card has giant scrolling words, swinging spotlights, twinkling sparkles and
+/* flashy mode: every card has flowing silk ribbons, self-drawing doodles, swinging spotlights,
+   twinkling sparkles and
    shapes flying past. Changing cards sweeps bands of the next card's colors across the screen
    with a white flash, then everything springs in and confetti bursts. */
 const SHAPES=[
@@ -509,14 +515,19 @@ const SHAPES=[
  c=>`<svg viewBox="0 0 40 40"><path d="M20 4 L36 34 L4 34Z" fill="${c}"/></svg>`,
  c=>`<svg viewBox="0 0 40 40"><rect x="15" y="2" width="10" height="36" rx="5" fill="${c}"/><rect x="2" y="15" width="36" height="10" rx="5" fill="${c}"/></svg>`,
  c=>`<svg viewBox="0 0 40 40"><rect x="4" y="12" width="32" height="16" rx="8" fill="${c}"/></svg>`];
-const MQ=['WashU Dining Recap','Your year in food','All in','Number one','The rotation','When you eat','Busiest day','Peak month','The extremes',"That's a wrap"];
 const MAIN={c1:'#e8452c',c2:'#f2b705',c3:'#1f7a4d',c4:'#3b1d4a',c5:'#ff9fb2',c6:'#161212',c7:'#fff4e0'};
 const palette4=c=>{const cs=getComputedStyle(c),light=c.matches('.c2,.c5,.c7');return [cs.getPropertyValue('--b1').trim(),cs.getPropertyValue('--b2').trim(),cs.getPropertyValue('--b3').trim(),light?'#161212':'#ffffff']};
 const mainOf=c=>MAIN[Object.keys(MAIN).find(k=>c.classList.contains(k))]||'#e8452c';
 const buildFx=c=>{const f=document.createElement('div');f.className='fx';f.setAttribute('aria-hidden','true');
  const cols=palette4(c),small=matchMedia('(max-width:600px)').matches,spins=['spinz','flipy','flipx','tumble'];
- const word=(MQ[all.indexOf(c)]||'WASHU DINING RECAP').toUpperCase(),rep=(word+' • ').repeat(6);
- let h=[[8,'o',''],[42,'f','r'],[76,'o','']].map(([y,k,r],n)=>`<div class="mq ${k} ${r}" style="top:${y}%"><span style="--md:${26+n*6}s">${rep}${rep}</span></div>`).join('');
+ /* flowing silk ribbons: a long wave scrolled sideways, seamless because it repeats */
+ const wave=(amp,len,w)=>{let d=`M0 110`;for(let x=0;x<=w;x+=len/2){const up=(x/(len/2))%2===0;d+=` Q${x+len/4} ${110+(up?-amp:amp)} ${x+len/2} 110`}return d};
+ let h=[[14,-10,0,46,70,'',22,6],[52,7,1,34,90,'r',30,8],[86,-6,2,52,60,'',26,7]].map(([y,rot,ci,sw,amp,r,fd,sd])=>
+  `<div class="ribw" style="top:${y}%;--rr:${rot}deg;--sd2:${sd}s"><div class="rib ${r}" style="--fd:${fd}s"><svg viewBox="0 0 2400 220" preserveAspectRatio="none"><path d="${wave(amp,600,2400)}" stroke="${cols[ci]}" stroke-width="${sw}" fill="none" stroke-linecap="round" opacity=".55"/><path d="${wave(amp*.7,600,2400)}" stroke="${cols[3]}" stroke-width="3" fill="none" opacity=".45" transform="translate(0 ${sw*.9})"/></svg></div></div>`).join('');
+ /* doodles that draw themselves, hold, then erase */
+ const DOODLES=['M50 50 m-2 0 a2 2 0 1 1 4 0 a6 6 0 1 1 -12 0 a10 10 0 1 1 20 0 a16 16 0 1 1 -32 0 a22 22 0 1 1 44 0','M5 60 C20 10 35 10 35 45 S55 80 60 45 S80 10 95 40','M10 70 L25 30 L40 70 L55 30 L70 70 L85 30','M50 8 L61 38 L93 38 L67 57 L77 88 L50 69 L23 88 L33 57 L7 38 L39 38Z','M10 50 Q30 10 50 50 T90 50','M20 80 C5 50 30 20 50 40 C70 60 95 30 80 15'];
+ const dpos=small?[[78,4],[4,86],[82,82]]:[[3,6],[90,8],[2,82],[88,78],[46,2],[58,88]];
+ h+=dpos.map(([x,y],k)=>`<div class="doo" style="--x:${x}%;--y:${y}%;--s:${small?70:90+Math.round(rnd()*50)}px;--dr:${(18+rnd()*14).toFixed(0)}s"><svg viewBox="0 0 100 100"><path pathLength="100" stroke-dasharray="100" d="${DOODLES[k%DOODLES.length]}" stroke="${cols[k%4]}" style="--dd:${(3.6+rnd()*2).toFixed(1)}s;--ddl:${(-rnd()*4).toFixed(1)}s"/></svg></div>`).join('');
  h+=[[18,7,0],[82,9,-3],[50,11,-6]].map(([x,d,dl])=>`<div class="beam" style="left:${x}%;--bd:${d}s;--bdl:${dl}s"></div>`).join('');
  for(let k=0;k<(small?10:18);k++)h+=`<div class="spark" style="--x:${(rnd()*96).toFixed(1)}%;--y:${(rnd()*94).toFixed(1)}%;--s:${Math.round(10+rnd()*18)}px;--d:${(1.4+rnd()*1.8).toFixed(1)}s;--dl:${(-rnd()*3).toFixed(1)}s">${SHAPES[0](cols[k%4])}</div>`;
  for(let k=0;k<(small?8:14);k++){const dir=rnd()<.5?1:-1,d=5+rnd()*7;
