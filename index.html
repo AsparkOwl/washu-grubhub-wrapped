@@ -17,15 +17,13 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--ink);color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
-.world{position:fixed;inset:0;background:#0d0911;overflow:hidden;perspective:900px;perspective-origin:50% 42%}
-.glow{position:absolute;left:-20%;right:-20%;top:5%;height:80%;background:radial-gradient(closest-side,currentColor,transparent);opacity:.45;color:#e8452c;transition:color 1.2s ease}
-.floor{position:absolute;left:-60%;right:-60%;top:58%;height:140%;transform-origin:50% 0;transform:rotateX(78deg);background-image:linear-gradient(rgba(255,255,255,.13) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.13) 2px,transparent 2px);background-size:120px 120px;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 55%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 55%,transparent)}
-.ceil{position:absolute;left:-60%;right:-60%;bottom:58%;height:140%;transform-origin:50% 100%;transform:rotateX(-78deg);background-image:linear-gradient(rgba(255,255,255,.06) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.06) 2px,transparent 2px);background-size:120px 120px;-webkit-mask-image:linear-gradient(0deg,transparent,#000 12%,#000 45%,transparent);mask-image:linear-gradient(0deg,transparent,#000 12%,#000 45%,transparent)}
-.motes{position:absolute;left:50%;top:45%;transform-style:preserve-3d}
-.motes i{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;will-change:transform,opacity}
-.deck{position:fixed;inset:0;perspective:1100px;perspective-origin:50% 45%;overflow:hidden;touch-action:none}
-.card{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform,opacity;backface-visibility:hidden;box-shadow:0 50px 140px rgba(0,0,0,.55);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);align-items:center;padding:72px max(5vw,20px) 88px;overflow:hidden}
+.deck{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#161212}
+.card{position:absolute;inset:0;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);align-items:center;padding:72px max(5vw,20px) 88px;overflow:hidden}
 .card[hidden]{display:none}
+.card::before{content:"";position:absolute;inset:0;z-index:-2;opacity:var(--bgop,1)}
+.garnish{position:absolute;z-index:-1;width:var(--gs);height:var(--gs);left:var(--gx);top:var(--gy);pointer-events:none;will-change:transform,opacity}
+.garnish svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 0 rgba(0,0,0,.15))}
+.card .words,.card .pic{will-change:transform,opacity}
 .card>.words,.card>.pic{position:relative}
 .words{display:flex;flex-direction:column;gap:14px}
 .kick{font-weight:600;font-size:clamp(17px,2vw,22px);margin:0;opacity:.92}
@@ -35,13 +33,20 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
 .pic{height:min(62vh,520px);display:flex;align-items:center;justify-content:center}
 .fig{position:relative;width:100%;height:100%}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.c1{background:linear-gradient(140deg,#ff6a3d,var(--tomato) 55%,#c62a4a);--b1:#ffd166;--b2:#ff3d7f;--b3:#ffa94d}
-.c2{background:linear-gradient(140deg,#ffd84d,var(--mustard) 55%,#ff9f1c);color:var(--ink);--b1:#ff6b3d;--b2:#fff1a8;--b3:#7fd1a8}
-.c3{background:linear-gradient(140deg,#2fa36b,var(--basil) 55%,#0f5a4a);--b1:#b8f36b;--b2:#36c5f0;--b3:#ffd166}
-.c4{background:linear-gradient(140deg,#5b2a7a,var(--plum) 55%,#1f1240);--b1:#ff5fa2;--b2:#7a5cff;--b3:#36c5f0}
-.c5{background:linear-gradient(140deg,#ffc2d1,var(--pink) 55%,#ff7aa2);color:var(--ink);--b1:#ffd166;--b2:#c9a7ff;--b3:#ff5f5f}
-.c6{background:linear-gradient(140deg,#2a1838,var(--ink) 60%,#0d1b2a);--b1:#ff5fa2;--b2:#36c5f0;--b3:#f2b705}
-.c7{background:linear-gradient(140deg,#fff8ea,var(--paper) 55%,#ffe0c2);color:var(--ink);--b1:#ff9fb2;--b2:#f2b705;--b3:#7fd1a8}
+.c1::before{background:linear-gradient(140deg,#ff6a3d,var(--tomato) 55%,#c62a4a)}
+.c1{--b1:#ffd166;--b2:#ff3d7f;--b3:#ffa94d}
+.c2::before{background:linear-gradient(140deg,#ffd84d,var(--mustard) 55%,#ff9f1c)}
+.c2{color:var(--ink);--b1:#ff6b3d;--b2:#fff1a8;--b3:#7fd1a8}
+.c3::before{background:linear-gradient(140deg,#2fa36b,var(--basil) 55%,#0f5a4a)}
+.c3{--b1:#b8f36b;--b2:#36c5f0;--b3:#ffd166}
+.c4::before{background:linear-gradient(140deg,#5b2a7a,var(--plum) 55%,#1f1240)}
+.c4{--b1:#ff5fa2;--b2:#7a5cff;--b3:#36c5f0}
+.c5::before{background:linear-gradient(140deg,#ffc2d1,var(--pink) 55%,#ff7aa2)}
+.c5{color:var(--ink);--b1:#ffd166;--b2:#c9a7ff;--b3:#ff5f5f}
+.c6::before{background:linear-gradient(140deg,#2a1838,var(--ink) 60%,#0d1b2a)}
+.c6{--b1:#ff5fa2;--b2:#36c5f0;--b3:#f2b705}
+.c7::before{background:linear-gradient(140deg,#fff8ea,var(--paper) 55%,#ffe0c2)}
+.c7{color:var(--ink);--b1:#ff9fb2;--b2:#f2b705;--b3:#7fd1a8}
 .w{display:inline-block;transform-origin:50% 100%}
 h1,h2,.big{perspective:700px}
 .ticket{background:var(--paper);color:var(--ink);width:min(100%,440px);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 18px 0 rgba(0,0,0,.2)}
@@ -168,7 +173,6 @@ h1,h2,.big{perspective:700px}
 </head>
 <body>
 <div class="prog" id="prog"></div>
-<div class="world" aria-hidden="true"><div class="glow" id="glow"></div><div class="ceil"></div><div class="floor" id="floor"></div><div class="motes" id="motes"></div></div>
 <main class="deck" id="deck">
   <section class="card c1" id="start">
     <div class="words">
@@ -401,6 +405,8 @@ function render(O,name,refunds){
  const ob2=new ResizeObserver(drawRing);ob2.observe(ring);observers.push(ob2);
 
  const top5=spots.slice(0,5);
+ const gfood=[...new Set(spots.map(([n])=>foodFor(n)))].filter(f=>f!=='bowl');if(gfood.length<3)gfood.push('sandwich','coffee','pizza');
+ all.slice(1).forEach((c,ci)=>garnish(c,gfood.slice(ci%gfood.length).concat(gfood.slice(0,ci%gfood.length))));
  $('top').innerHTML=top5.map(([s,c],i)=>`<div class="row"><span class="nm">${logoFor(s,'small')?`<i class="mini" style="--i:${i};background:${logoBg(s)}"><img src="${logoFor(s,'small')}" alt=""></i>`:''}<span>${i+1}. ${esc(s)}</span></span><span class="t"><span class="f" style="--i:${i};width:${c/top5[0][1]*100}%;background:${palette[i]}"></span></span><b style="--i:${i}">${c}</b></div>`).join('');
  $('s4p').textContent=spots.length>1?`After ${topS}, ${spots[1][0]} came next with ${plural(spots[1][1],'order')}.`+(spots.length>5?` ${plural(spots.length-5,'more spot')} didn't make the top five.`:''):`One spot, all year. That's loyalty.`;
 
@@ -458,32 +464,36 @@ all.forEach(c=>{
 const countUp=card=>{card.querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,isM=el.dataset.fmt==='money',fmt=v=>isM?money(v):String(Math.round(v));
  if(still.matches){el.textContent=fmt(to);return}const t0=performance.now(),dur=1100;
  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1&&card.classList.contains('on'))requestAnimationFrame(step);else el.textContent=fmt(to)};requestAnimationFrame(step)})};
-/* camera flight: every card sits further down a 3D corridor, and scrolling, swiping or the
-   arrows move the camera forward through it. progress eases toward target for a smooth glide. */
-const GLOW={c1:'#e8452c',c2:'#f2b705',c3:'#2fa36b',c4:'#7a3fa8',c5:'#ff7aa2',c6:'#36c5f0',c7:'#ffd9a8'};
+/* match & move: the layout stays put while the background color crossfades, the old words
+   slide up and out as the new ones slide up and in, the picture swaps in place, and food
+   garnishes drift to new spots. progress eases toward target for a smooth glide. */
 let progress=0,target=0,snapT=0;
-const motesEl=$('motes'),floor=$('floor'),glow=$('glow');
-const MOTES=[...Array(70)].map(()=>{const el=document.createElement('i');motesEl.appendChild(el);return {el,x:(rnd()-.5)*2600,y:(rnd()-.5)*1500,z:rnd()*3200,s:.4+rnd()*1.2}});
 const clampT=v=>Math.max(0,Math.min(cards.length-1,v));
+const GSPOTS=[[2,3,60],[86,6,70],[91,72,58],[2,72,60],[46,3,44],[58,88,50]],GSPOTS_SM=[[84,1,56],[88,50,46]];
+const garnish=(card,foods)=>{card.querySelectorAll('.garnish').forEach(g=>g.remove());if(!foods.length)return;
+ const sm=matchMedia('(max-width:760px)').matches;
+ (sm?GSPOTS_SM:GSPOTS).forEach(([x,y,sz],k)=>{const g=document.createElement('div');g.className='garnish';g.setAttribute('aria-hidden','true');
+  const f=foods[k%foods.length];g.style.cssText=`--gx:${x}%;--gy:${y}%;--gs:${sz}px`;g.dataset.k=k;g.dataset.r=(rnd()*40-20).toFixed(0);
+  g.innerHTML=`<svg viewBox="0 0 100 100">${FOOD_ART[f]('#ffd166')}</svg>`;card.prepend(g)})};
 const set=i=>{if(i===cur)return;cur=i;cards.forEach((c,j)=>c.classList.toggle('on',j===i));[...prog.children].forEach((b,j)=>b.classList.toggle('on',j<=i));
  document.body.classList.toggle('light',cards[i].matches('.c2,.c5,.c7'));
  const one=cards.length===1;$('count').textContent=one?'':`${i+1} of ${cards.length}`;prog.style.display=one?'none':'';document.querySelector('.nav').style.display=one?'none':'';
- $('prev').disabled=i===0;$('next').disabled=i===cards.length-1;splitWords(cards[i]);countUp(cards[i]);
- const k=Object.keys(GLOW).find(x=>cards[i].classList.contains(x));glow.style.color=GLOW[k]||'#e8452c'};
-const place=()=>{const reduce=still.matches;
+ $('prev').disabled=i===0;$('next').disabled=i===cards.length-1;splitWords(cards[i]);countUp(cards[i])};
+const place=()=>{const reduce=still.matches,t=performance.now()/1000;
  cards.forEach((c,j)=>{const d=j-progress,a=Math.abs(d);
-  if(a>2.4){c.style.visibility='hidden';return}c.style.visibility='';
-  let z,ty,rx,op,r;
-  if(reduce){z=0;ty=0;rx=0;op=Math.max(0,1-a*2);r=0}
-  else if(d>=0){z=-d*1150;ty=d*30;rx=-d*7;op=Math.max(0,Math.min(1,1.15-d*.5));r=Math.min(1,d*1.6)*34}
-  else{z=-d*780;ty=d*-20;rx=-d*9;op=Math.max(0,1+d*1.7);r=Math.min(1,a*1.6)*34}
-  c.style.transform=`translate3d(0,${ty}px,${z}px) rotateX(${rx}deg)`;c.style.opacity=op.toFixed(3);c.style.borderRadius=r+'px';
-  c.style.zIndex=String(1000-Math.round(d*100));c.style.pointerEvents=a<.45?'':'none'});
- floor.style.backgroundPosition=`0 ${progress*360}px`;
- const H=innerHeight;MOTES.forEach(m=>{let z=((m.z+progress*1400)%3200+3200)%3200-2900;const f=Math.min(1,(z+2900)/900)*Math.max(0,Math.min(1,(250-z)/250));
-  m.el.style.transform=`translate3d(${m.x}px,${m.y*H/900}px,${z}px) scale(${m.s})`;m.el.style.opacity=(f*.8).toFixed(2)})};
+  if(a>=1){c.style.visibility='hidden';c.style.pointerEvents='none';return}c.style.visibility='';
+  c.style.zIndex=String(d>0?3:2);c.style.pointerEvents=a<.45?'':'none';
+  /* the incoming card's color washes over the outgoing one */
+  c.style.setProperty('--bgop',d>0?(1-a).toFixed(3):'1');
+  const show=reduce?(a<.5?1:0):Math.max(0,Math.min(1,1-a*2.2)),e=a*a*(3-2*a);
+  const w=c.querySelector('.words'),pc=c.querySelector('.pic');
+  if(w){w.style.opacity=show.toFixed(3);w.style.transform=reduce?'':`translateY(${d*70}px)`}
+  if(pc){pc.style.opacity=show.toFixed(3);pc.style.transform=reduce?'':`translate(${d*-30}px,${d*40}px) scale(${1-e*.18}) rotate(${d*-7}deg)`}
+  c.querySelectorAll('.garnish').forEach(g=>{const k=+g.dataset.k,dir=k%2?1:-1,bob=reduce?0:Math.sin(t*1.3+k)*6;
+   g.style.opacity=(reduce?show:Math.max(0,1-a*1.6)*.95).toFixed(3);
+   g.style.transform=reduce?'':`translate(${d*dir*-160}px,${d*120+bob}px) rotate(${(+g.dataset.r)+d*dir*90}deg) scale(${1-e*.4})`})})};
 const tick=()=>{const diff=target-progress;
- if(still.matches)progress=target;else if(Math.abs(diff)>.0004)progress+=diff*.085;else progress=target;
+ if(still.matches)progress=target;else if(Math.abs(diff)>.0004)progress+=diff*.11;else progress=target;
  place();const near=Math.round(progress);if(near!==cur&&cards[near])set(near);requestAnimationFrame(tick)};
 const go=i=>{target=clampT(Math.round(i))};
 let wheelFrom=null;
@@ -506,6 +516,7 @@ deck.addEventListener('click',e=>{if(isControl(e.target)||Date.now()-lastSwipe<4
  go(target+(e.clientX>=innerWidth/2?1:-1))});
 deck.addEventListener('mousemove',e=>{deck.style.cursor=isControl(e.target)?'':(e.clientX>=innerWidth/2?(cur<cards.length-1?'e-resize':''):(cur>0?'w-resize':''))});
 deck.addEventListener('touchend',()=>{if(t0&&t0.moved){lastSwipe=Date.now();const d=target-t0.start;target=clampT(Math.abs(d)>.12?t0.start+Math.sign(d):t0.start)}t0=null});
+garnish(all[0],['sandwich','pizza','burrito','coffee','noodles','smoothie']);
 const setup=show=>{all.slice(1).forEach(c=>c.hidden=!show);all.slice(1).forEach(c=>{if(!show)c.classList.remove('on')});cards=show?all:[all[0]];prog.innerHTML=cards.map(()=>'<i></i>').join('');
  progress=target=0;cur=-1;place();set(0)};
 requestAnimationFrame(tick);
