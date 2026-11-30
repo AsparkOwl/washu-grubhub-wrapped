@@ -275,7 +275,7 @@ function extract(files,opt){
  return {orders:charges.map(t=>{const [spot,loc,bld]=describe(t.desc);const dt=t.dt;return {dt,d:dkey(dt),t:pad(dt.getHours())+':'+pad(dt.getMinutes()),spot,loc,bld,gh:/_online_/i.test(t.desc),amt:-t.amt,h:dt.getHours(),wd:dt.getDay(),m:dt.getMonth(),y:dt.getFullYear()}}),refunds,total:tx.length,dupes};
 }
 /* friendlier names for places that show up under a different name on the statement */
-const RENAME=[[/^BD\s+Servery$/i,'BD'],[/^Whispers\s+Cafe$/i,'Corner 17'],[/^Beast\s+BBQ$/i,'Beast Craft BBQ'],[/^Cherry\s+Tree$/i,'Cherry Tree Cafe']];
+const RENAME=[[/^BD\s+Servery$/i,'BD'],[/^Whispers\s+Cafe$/i,'Corner 17'],[/^Beast\s+BBQ$/i,'Beast Craft BBQ'],[/^Cherry\s+Tree$/i,'Cherry Tree Cafe'],[/^Bytes(\s+Caf[eé])?$/i,'The Fattened Caf']];
 const cleanName=n=>RENAME.reduce((x,[re,to])=>x.replace(re,to),n.replace(/^zz/i,'').replace(/\s+Mashgin$/i,'').trim());
 const isFloor=x=>/^(\d+(st|nd|rd|th)?\s*floor|ground\s*floor|basement|lower\s*level|level\s*\w+|\d+)$/i.test(x);
 function describe(desc){
