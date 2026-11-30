@@ -67,9 +67,11 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
 .bars{width:100%;display:flex;flex-direction:column;gap:12px}
 .sticker{position:absolute;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 12px 0 rgba(0,0,0,.18),0 0 0 6px rgba(255,255,255,.35)}
 .sticker[hidden]{display:none}
-.sticker img{width:84%;height:84%;object-fit:contain}
+.sticker{overflow:hidden}
+.sticker img{width:80%;height:80%;object-fit:contain;display:block;min-height:0}
 .mini{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;vertical-align:middle;margin-right:8px;box-shadow:0 3px 0 rgba(0,0,0,.18);flex:none}
-.mini img{width:86%;height:86%;object-fit:contain}
+.mini{overflow:hidden}
+.mini img{width:22px;height:22px;object-fit:contain;display:block}
 .nm{display:flex;align-items:center;min-width:0}
 .row{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-weight:600}
 .row .t{height:34px;border-radius:6px;background:rgba(255,255,255,.18)}
@@ -301,12 +303,24 @@ function describe(desc){
  return [gh?loc:cleanName(station),loc,bld]}
 
 /* restaurant logos, keyed by the name shown on the cards */
-/* a logo can be one file, or {big, small} where small is used for the little stickers */
+/* restaurant logos. Keys are the card name in lowercase letters and digits only, and match
+   any name that starts with them ("ibbys" covers "Ibby's Express"). A logo is one file, or
+   {big, small, bg}: small is used for the little stickers, bg colors the sticker behind it. */
 const LOGOS={
- 'collins farms':'logos/collins-farms.png',
- 'corner 17':{big:'logos/corner-17.png',small:'logos/corner-17-icon.png'}
+ collinsfarms:'logos/collins-farms.png',
+ corner17:{big:'logos/corner-17.png',small:'logos/corner-17-icon.png'},
+ qdoba:'logos/qdoba.png',
+ ibbys:'logos/ibbys.png',
+ subway:'logos/subway.png',
+ coffeestamp:'logos/coffee-stamp.png',
+ crushedred:{big:'logos/crushed-red.png',small:'logos/crushed-red-icon.png'},
+ beastcraftbbq:{big:'logos/beast-craft-bbq.png',small:'logos/beast-craft-bbq-icon.png',bg:'#303232'},
+ thefattenedcaf:'logos/fattened-caf.png',
+ lajoys:{big:'logos/lajoys.png',small:'logos/lajoys-icon.png'}
 };
-const logoFor=(n,size='big')=>{const l=LOGOS[String(n).toLowerCase()];return !l?'':typeof l==='string'?l:(l[size]||l.big||'')};
+const logoKey=n=>{const k=String(n).toLowerCase().replace(/[^a-z0-9]/g,'');return Object.keys(LOGOS).find(x=>k.startsWith(x))};
+const logoFor=(n,size='big')=>{const l=LOGOS[logoKey(n)];return !l?'':typeof l==='string'?l:(l[size]||l.big||'')};
+const logoBg=n=>{const l=LOGOS[logoKey(n)];return (l&&l.bg)||'#fff'};
 /* rendering */
 let SUM=null;
 const tally=(O,f,v=()=>1)=>{const m=new Map;O.forEach(o=>m.set(f(o),(m.get(f(o))||0)+v(o)));return [...m].sort((a,b)=>b[1]-a[1])};
@@ -344,7 +358,7 @@ function render(O,name,refunds){
  $('s3h').textContent=topS;
  $('s3p').textContent=`${plural(topC,'order')} and ${money(spend.get(topS))}. That's ${Math.round(topC/N*100)}% of everything you ordered.`;
  const ring=$('ring');
- const topLogo=logoFor(topS),stk=$('topLogo');stk.hidden=!topLogo;if(topLogo){stk.querySelector('img').src=topLogo;stk.querySelector('img').alt=topS+' logo'}
+ const topLogo=logoFor(topS),stk=$('topLogo');stk.hidden=!topLogo;stk.style.background=logoBg(topS);if(topLogo){stk.querySelector('img').src=topLogo;stk.querySelector('img').alt=topS+' logo'}
  const drawRing=()=>{const W=ring.clientWidth,H=ring.clientHeight;if(!W||!H)return;const lg=!!topLogo,R=Math.min(W,lg?H-56:H)*.42*(lg?1.08:1),cx=W/2,cy=lg?R+H*.04:H/2,sw=R*.32,C=2*Math.PI*(R-sw/2),f=topC/N;
   const arcs=`<circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="${sw}"/><circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" class="arc" style="--len:${C*f}" stroke="#ffd166" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${cx} ${cy})"/>`;
   if(lg){const d=(R-sw)*2*.94;Object.assign(stk.style,{width:d+'px',height:d+'px',left:(cx-d/2)+'px',top:(cy-d/2)+'px'});
@@ -353,7 +367,7 @@ function render(O,name,refunds){
  const ob2=new ResizeObserver(drawRing);ob2.observe(ring);observers.push(ob2);
 
  const top5=spots.slice(0,5);
- $('top').innerHTML=top5.map(([s,c],i)=>`<div class="row"><span class="nm">${logoFor(s,'small')?`<i class="mini" style="--i:${i}"><img src="${logoFor(s,'small')}" alt=""></i>`:''}<span>${i+1}. ${esc(s)}</span></span><span class="t"><span class="f" style="--i:${i};width:${c/top5[0][1]*100}%;background:${palette[i]}"></span></span><b style="--i:${i}">${c}</b></div>`).join('');
+ $('top').innerHTML=top5.map(([s,c],i)=>`<div class="row"><span class="nm">${logoFor(s,'small')?`<i class="mini" style="--i:${i};background:${logoBg(s)}"><img src="${logoFor(s,'small')}" alt=""></i>`:''}<span>${i+1}. ${esc(s)}</span></span><span class="t"><span class="f" style="--i:${i};width:${c/top5[0][1]*100}%;background:${palette[i]}"></span></span><b style="--i:${i}">${c}</b></div>`).join('');
  $('s4p').textContent=spots.length>1?`After ${topS}, ${spots[1][0]} came next with ${plural(spots[1][1],'order')}.`+(spots.length>5?` ${plural(spots.length-5,'more spot')} didn't make the top five.`:''):`One spot, all year. That's loyalty.`;
 
  const byH=new Array(24).fill(0);O.forEach(o=>byH[o.h]++);const mh=Math.max(...byH),pk=byH.indexOf(mh);
@@ -474,7 +488,7 @@ async function cardImage(){
  S.top5.forEach(([n,cnt],i)=>{const ry=y+i*82;x.fillStyle='rgba(255,255,255,.72)';x.beginPath();x.roundRect(pad,ry,W-pad*2,64,16);x.fill();
   const bw=Math.max(64,(W-pad*2)*cnt/mx);x.fillStyle=cols[i];x.beginPath();x.roundRect(pad,ry,bw,64,16);x.fill();
   let lx=pad+24;const im=imgs[n];
-  if(im){x.fillStyle='#fff';x.beginPath();x.arc(pad+36,ry+32,27,0,7);x.fill();const z=44,k=Math.min(z/im.width,z/im.height),iw=im.width*k,ih=im.height*k;x.drawImage(im,pad+36-iw/2,ry+32-ih/2,iw,ih);lx=pad+76}
+  if(im){x.fillStyle=logoBg(n);x.beginPath();x.arc(pad+36,ry+32,27,0,7);x.fill();const z=44,k=Math.min(z/im.width,z/im.height),iw=im.width*k,ih=im.height*k;x.drawImage(im,pad+36-iw/2,ry+32-ih/2,iw,ih);lx=pad+76}
   x.fillStyle='#161212';const label=`${i+1}. ${n}`;fit(label,800,34,W-pad-160-lx);
   x.fillText(label,lx,ry+44);
   x.fillStyle='#161212';x.font=F(900,36);x.textAlign='right';x.fillText(String(cnt),W-pad-22,ry+45);x.textAlign='left'});
