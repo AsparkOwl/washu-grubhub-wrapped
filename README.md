@@ -4,6 +4,6 @@ A year-in-review for WashU campus dining: Grubhub orders and in-person purchases
 
 Everything runs in your browser. The CSV is never uploaded or stored anywhere.
 
-**Expected CSV columns:** `Date`, `Description`, `Amount` (a `Balance` column is ignored). Grubhub campus orders are charges whose description contains `_Online_`, such as `Ibby's Express_DUC_Online_Grubhub`. In-person purchases (such as `Subway_Mallinckrodt Center_1st Floor_2`) count too, unless you untick that option. Off-campus Grubhub orders are off by default, deposits are skipped, and refunded orders are removed.
+**Expected CSV columns:** `Date`, `Description`, `Amount` (a `Balance` column is ignored). Grubhub campus orders are charges whose description contains `_Online_`, such as `Ibby's Express_DUC_Online_Grubhub`. In-person purchases (such as `Subway_Mallinckrodt Center_1st Floor_2`) count too. Off-campus Grubhub orders, vending machines and deposits are skipped, and refunded orders are removed.
 
 You can add several statements at once (for example, one per semester). Rows that appear in more than one file because the date ranges overlap are counted once.

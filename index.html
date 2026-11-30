@@ -166,9 +166,7 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
         <label for="name">Your first name, for the cards (optional)
           <input type="text" id="name" autocomplete="given-name" placeholder="Alex">
         </label>
-        <label class="chk" for="inp"><input type="checkbox" id="inp" checked>Count in-person purchases, not just Grubhub orders</label>
-        <label class="chk" for="off"><input type="checkbox" id="off">Also count off-campus Grubhub orders</label>
-        <div class="btns"><button type="button" class="btn alt" id="sample">Try a sample statement</button></div>
+                <div class="btns"><button type="button" class="btn alt" id="sample">Try a sample statement</button></div>
         <p class="msg" id="msg" role="status"></p>
         <p class="note">The file needs Date, Description and Amount columns. Campus orders are the charges whose description reads like "Ibby's Express_DUC_Online_Grubhub".</p>
       </form>
@@ -409,7 +407,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e
 const msg=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
 let lastFiles=null,lastLabel='';
 const run=(files,label)=>{lastFiles=files;lastLabel=label;
- try{const {orders,refunds,dupes}=extract(files,{off:$('off').checked,inPerson:$('inp').checked});
+ try{const {orders,refunds,dupes}=extract(files,{off:false,inPerson:true});
   if(!orders.length){msg(`No campus dining purchases found in ${label}. Check that it's a Bear Bucks statement with descriptions like "Cafe_Building_Online_Grubhub".`,true);return}
   render(orders,$('name').value.trim(),refunds);msg(`Found ${plural(orders.length,'order')} in ${label}.`+(dupes?` Skipped ${plural(dupes,'duplicate row')} where statements overlapped.`:''));
   setup(true);requestAnimationFrame(()=>go(1));
@@ -425,7 +423,6 @@ const drop=$('drop');
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>readFiles(e.dataTransfer.files));
 $('sample').addEventListener('click',()=>{if(!$('name').value.trim())$('name').value='Sam';run([{text:SAMPLE,name:'the sample statement'}],'the sample statement')});
-['off','inp'].forEach(id=>$(id).addEventListener('change',()=>{if(lastFiles)run(lastFiles,lastLabel)}));
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('again').addEventListener('click',()=>{$('file').value='';msg('');setup(false);go(0)});
 
