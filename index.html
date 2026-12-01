@@ -18,7 +18,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--ink);color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
 .deck{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#161212}
-.card{position:absolute;inset:0;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);align-items:center;padding:72px max(5vw,20px) 88px;overflow:hidden}
+.card{position:absolute;inset:0;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);align-items:center;padding:72px max(5vw,20px) 88px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
 .card[hidden]{display:none}
 .card::before{content:"";position:absolute;inset:0;z-index:-2;opacity:var(--bgop,1)}
 .card{visibility:hidden}
@@ -84,6 +84,15 @@ h1,h2,.big{perspective:700px}
 .btn:disabled{opacity:.5;cursor:wait}
 .c7 .btn:not(.alt){background:var(--tomato)}
 .btn:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+.how{font-size:14px;border-top:1px dashed rgba(0,0,0,.2);padding-top:12px}
+.how summary{cursor:pointer;font-weight:800;font-size:15px;list-style:none;display:flex;align-items:center;gap:8px;min-height:32px}
+.how summary::-webkit-details-marker{display:none}
+.how summary::before{content:"+";display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;flex:none;transition:transform .25s}
+.how[open] summary::before{transform:rotate(45deg)}
+.how summary:focus-visible{outline:3px solid var(--tomato);outline-offset:2px;border-radius:6px}
+.how ol{margin:10px 0 6px;padding-left:1.3em;display:flex;flex-direction:column;gap:8px;line-height:1.45}
+.how a{color:var(--tomato);font-weight:700}
+.how .tip{margin:0;font-size:13px;opacity:.75}
 .msg{font-size:14px;font-weight:600;min-height:1.5em;margin:0}
 .msg.err{color:#b3261e}
 .note{font-size:14px;opacity:.9}
@@ -229,6 +238,16 @@ h1,h2,.big{perspective:700px}
         </label>
                 <div class="btns"><button type="button" class="btn alt" id="sample">Try a sample statement</button></div>
         <p class="msg" id="msg" role="status"></p>
+        <details class="how">
+          <summary>How do I get my CSV files?</summary>
+          <ol>
+            <li>Go to <a href="https://atrium.wustl.edu" target="_blank" rel="noopener">atrium.wustl.edu</a> and choose <b>Student &amp; Staff Login</b>. Sign in with your WUSTL Key and approve the Duo prompt.</li>
+            <li>In the menu on the left, open <b>Account Management</b>, then <b>Account Statements</b>.</li>
+            <li>Choose <b>Bear Bucks</b>, pick the dates you want (a whole semester or year makes the best recap), and download the statement as a <b>CSV</b> file.</li>
+            <li>Do the same for <b>Meal Points</b>, then drop both files in the box above. You can add as many statements as you like.</li>
+          </ol>
+          <p class="tip">It's easiest on a computer. On a phone, the files land in your Downloads or Files app.</p>
+        </details>
       </form>
     </div>
   </section>
